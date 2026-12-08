@@ -13,10 +13,6 @@ playing: bool = False
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10)
 display = adafruit_ssd1306.SSD1306_I2C(128, 32, i2c, addr=0x3C)
 
-display.fill(0)
-display.text("Working???", 0, 0, 1)
-display.show()
-
 KEYBOARD = Keyboard(usb_hid.devices)
 
 KEY_MATRIX = keypad.KeyMatrix(
@@ -36,6 +32,20 @@ KEYMAP = [
     Keycode.C,
     Keycode.D
 ]
+
+
+Options = ["GD", "1", "2", "3", "4", "5"]
+Boxes = [
+    (4, 2, 36, 13)
+]
+
+x, y, width, height = Boxes[0]
+
+display.fill(0)
+display.rect(x, y, width, height, 1)
+display.text(Options[0], x+4, y+3, 1)
+display.show()
+
 
 while True:
     event = KEY_MATRIX.events.get()

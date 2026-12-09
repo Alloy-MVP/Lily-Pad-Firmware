@@ -3,6 +3,7 @@ import keypad
 import board
 import bitbangio
 import adafruit_ssd1306
+import time
 from adafruit_hid.keyboard import Keyboard
 from adafruit_hid.keycode import Keycode
 
@@ -10,6 +11,7 @@ playing: bool = False
 mode = "main_menu"
 items = 0
 loadout = 0
+Level1 = ("........^.....#......^^....##.....^.....")
 
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10)
 display = adafruit_ssd1306.SSD1306_I2C(128, 32, i2c, addr=0x3C)
@@ -165,8 +167,8 @@ def main_menu_nav(direction):
 
 
 def loadouts_screen(event=None):
-    display.fill(0)
     if 1 <= loadout <= 5:
+        display.fill(0)
         display.rect(0, 0, 128, 32, 1) #border
 
         if event is not None and event.pressed:
@@ -210,20 +212,42 @@ def loadouts_screen(event=None):
         display.fill_rect(53, 24, 5, 5, 1)
 
         display.text("Loadout "+str(loadout), 70, 12, 1)
-        
+
+        display.show()
+
+ms = 0
+
+def GD():
+    global ms
+
+    display.fill(0)
+
+    display.rect(15, 26, 5, 5, 1) #player
+    display.hline(0, 31, 128, 1) #platform
+
+    TIME = time.monotonic()
+    display.text("MS:"+str(ms), 90, 10, 1)
     display.show()
+    ms = int((time.monotonic() - TIME) * 1000)
+
 
 
 def full_send(event=None):
     if mode == "main_menu":
         main_menu()
     elif mode == "loadouts":
-        loadouts_screen(event)
+        if loadout == 0:
+            GD()
+        else:
+            loadouts_screen(event)
 
 
 full_send()
 
 while True:
+    if mode == "loadouts" and loadout == 0:
+        GD()
+
     event = KEY_MATRIX.events.get()
     if event:
         if mode == "main_menu":
@@ -254,10 +278,11 @@ while True:
 
 
             key = selected_keymap[event.key_number]
-            if event.pressed:
-                KEYBOARD.press(key)
-                full_send(event)
-            elif event.released:
-                KEYBOARD.release(key)
-                full_send(event)
+            if loadout != 0:
+                if event.pressed:
+                    KEYBOARD.press(key)
+                    full_send(event)
+                elif event.released:
+                    KEYBOARD.release(key)
+                    full_send(event)
 

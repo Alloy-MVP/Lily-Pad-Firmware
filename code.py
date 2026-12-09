@@ -1,9 +1,7 @@
 import usb_hid
 import keypad
 import board
-import busio
 import bitbangio
-import i2cdisplaybus
 import adafruit_ssd1306
 from adafruit_hid.keyboard import Keyboard
 from adafruit_hid.keycode import Keycode
@@ -111,7 +109,6 @@ KEYMAP_LOADOUT_5 = [
 
 
 
-
 ALL_KEYMAPS = [
     KEYMAP_GD,
     KEYMAP_LOADOUT_1,
@@ -123,8 +120,14 @@ ALL_KEYMAPS = [
 
 selected_keymap = ALL_KEYMAPS[0]
 
+
+
+
+
+
+
 Options = ["GD", "1", "2", "3", "4", "5"]
-Boxes = [
+Main_Menu_Boxes = [
     (4, 2, 36, 13),
     (46, 2, 36, 13),
     (88, 2, 36, 13),
@@ -134,12 +137,12 @@ Boxes = [
 ]
 
 def main_menu():
-    x, y, width, height = Boxes[0]
+    x, y, width, height = Main_Menu_Boxes[0]
 
     display.fill(0)
 
     items = 0
-    for (x, y, width, height) in Boxes:
+    for (x, y, width, height) in Main_Menu_Boxes:
         display.rect(x, y, width, height, 1)
         if items == loadout:
             display.rect(x-2, y-2, width+4, height+4, 1)
@@ -162,7 +165,48 @@ def main_menu_nav(direction):
         loadout += 1
 
 
-main_menu()
+def loadouts_screen(event=None):
+    display.fill(0)
+    if 1 <= loadout <= 5:
+        display.rect(0, 0, 128, 32, 1) #border
+
+        if event is not None and event.pressed:
+            if event.key_number == 4:
+                display.fill_rect(18, 12, 9, 9, 1) #up
+            elif event.key_number == 7:
+                display.fill_rect(18, 22, 9, 9, 1) #down
+            elif event.key_number == 1:
+                display.fill_rect(7, 22, 9, 9, 1) #left
+            elif event.key_number == 8:
+                display.fill_rect(29, 22, 9, 9, 1) #right
+
+            elif event.key_number == 0:
+                display.fill_rect(51, 2, 9, 9, 1) #top
+            elif event.key_number == 3:
+                display.fill_rect(51, 12, 9, 9, 1) #middle
+            elif event.key_number == 6:
+                display.fill_rect(51, 22, 9, 9, 1) #bottom
+
+        display.rect(18, 12, 9, 9, 1) #up
+        display.rect(18, 22, 9, 9, 1) #down
+        display.rect(7, 22, 9, 9, 1) #left
+        display.rect(29, 22, 9, 9, 1) #right
+
+        display.rect(51, 2, 9, 9, 1) #top
+        display.rect(51, 12, 9, 9, 1) #middle
+        display.rect(51, 22, 9, 9, 1) #bottom
+        
+    display.show()
+
+
+def full_send(event=None):
+    if mode == "main_menu":
+        main_menu()
+    elif mode == "loadouts":
+        loadouts_screen(event)
+
+
+full_send()
 
 while True:
     event = KEY_MATRIX.events.get()
@@ -171,30 +215,34 @@ while True:
             if event.pressed:
                 if event.key_number == 4:
                     main_menu_nav("up")
-                    main_menu()
+                    full_send()
                 elif event.key_number == 1:
                     main_menu_nav("left")
-                    main_menu()
+                    full_send()
                 elif event.key_number == 7:
                     main_menu_nav("down")
-                    main_menu()
+                    full_send()
                 elif event.key_number == 8:
                     main_menu_nav("right")
-                    main_menu()
+                    full_send()
                 elif event.key_number == 6:
                     selected_keymap = ALL_KEYMAPS[loadout]
                     mode = "loadouts"
+                    full_send()
             
         elif mode == "loadouts":
             if event.key_number == 0 and event.pressed:
                 KEYBOARD.release_all()
                 mode = "main_menu"
-                main_menu()
+                full_send(event)
                 continue
+
 
             key = selected_keymap[event.key_number]
             if event.pressed:
                 KEYBOARD.press(key)
+                full_send(event)
             elif event.released:
                 KEYBOARD.release(key)
+                full_send(event)
 

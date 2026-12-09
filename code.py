@@ -205,6 +205,9 @@ def loadouts_screen(event=None):
         display.rect(51, 2, 9, 9, 1) #top
         display.rect(51, 12, 9, 9, 1) #middle
         display.rect(51, 22, 9, 9, 1) #bottom
+        display.fill_rect(53, 4, 5, 5, 1)
+        display.fill_rect(53, 14, 5, 5, 1)
+        display.fill_rect(53, 24, 5, 5, 1)
 
         display.text("Loadout "+str(loadout), 70, 12, 1)
         

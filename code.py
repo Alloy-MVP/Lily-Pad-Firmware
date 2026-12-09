@@ -61,14 +61,14 @@ KEYMAP_LOADOUT_1 = [
 
 KEYMAP_LOADOUT_2 = [ 
     Keycode.ESCAPE, #5
-    Keycode.TWO, #1
+    Keycode.LEFT_ARROW, #1
     None,
     Keycode.DELETE, #6
-    Keycode.TWO, #2
+    Keycode.UP_ARROW, #2
     None,
     Keycode.ENTER, #7
-    Keycode.TWO, #3
-    Keycode.TWO  #4
+    Keycode.DOWN_ARROW, #3
+    Keycode.RIGHT_ARROW  #4
 ]
 
 KEYMAP_LOADOUT_3 = [ 
@@ -119,7 +119,6 @@ ALL_KEYMAPS = [
 ]
 
 selected_keymap = ALL_KEYMAPS[0]
-
 
 
 
@@ -187,6 +186,17 @@ def loadouts_screen(event=None):
             elif event.key_number == 6:
                 display.fill_rect(51, 22, 9, 9, 1) #bottom
 
+        if selected_keymap == KEYMAP_LOADOUT_1:
+            display.text("w", 20, 13, 1)
+            display.text("s", 20, 23, 1)
+            display.text("a", 9, 23, 1)
+            display.text("d", 31, 23, 1)
+        elif selected_keymap == KEYMAP_LOADOUT_2:
+            display.text("^", 20, 15, 1)
+            display.text("-", 20, 23, 1)
+            display.text("<", 9, 23, 1)
+            display.text(">", 31, 23, 1)
+
         display.rect(18, 12, 9, 9, 1) #up
         display.rect(18, 22, 9, 9, 1) #down
         display.rect(7, 22, 9, 9, 1) #left
@@ -195,6 +205,8 @@ def loadouts_screen(event=None):
         display.rect(51, 2, 9, 9, 1) #top
         display.rect(51, 12, 9, 9, 1) #middle
         display.rect(51, 22, 9, 9, 1) #bottom
+
+        display.text("Loadout "+str(loadout), 70, 12, 1)
         
     display.show()
 

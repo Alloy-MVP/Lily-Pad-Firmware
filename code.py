@@ -37,6 +37,18 @@ KEYMAP_DEFAULT = [
     Keycode.RIGHT_ARROW  #4
 ]
 
+KEYMAP_GD = [ 
+    Keycode.ESCAPE, #5
+    Keycode.LEFT_ARROW, #1
+    None,
+    Keycode.DELETE, #6
+    Keycode.UP_ARROW, #2
+    None,
+    Keycode.ENTER, #7
+    Keycode.DOWN_ARROW, #3
+    Keycode.RIGHT_ARROW  #4
+]
+
 KEYMAP_LOADOUT_1 = [ 
     Keycode.ESCAPE, #5
     Keycode.A, #1
@@ -49,16 +61,69 @@ KEYMAP_LOADOUT_1 = [
     Keycode.D  #4
 ]
 
+KEYMAP_LOADOUT_2 = [ 
+    Keycode.ESCAPE, #5
+    Keycode.TWO, #1
+    None,
+    Keycode.DELETE, #6
+    Keycode.TWO, #2
+    None,
+    Keycode.ENTER, #7
+    Keycode.TWO, #3
+    Keycode.TWO  #4
+]
+
+KEYMAP_LOADOUT_3 = [ 
+    Keycode.ESCAPE, #5
+    Keycode.THREE, #1
+    None,
+    Keycode.DELETE, #6
+    Keycode.THREE, #2
+    None,
+    Keycode.ENTER, #7
+    Keycode.THREE, #3
+    Keycode.THREE  #4
+]
+
+KEYMAP_LOADOUT_4 = [ 
+    Keycode.ESCAPE, #5
+    Keycode.FOUR, #1
+    None,
+    Keycode.DELETE, #6
+    Keycode.FOUR, #2
+    None,
+    Keycode.ENTER, #7
+    Keycode.FOUR, #3
+    Keycode.FOUR  #4
+]
+
+KEYMAP_LOADOUT_5 = [ 
+    Keycode.ESCAPE, #5
+    Keycode.FIVE, #1
+    None,
+    Keycode.DELETE, #6
+    Keycode.FIVE, #2
+    None,
+    Keycode.ENTER, #7
+    Keycode.FIVE, #3
+    Keycode.FIVE  #4
+]
+
+
 
 
 ALL_KEYMAPS = [
-    KEYMAP_DEFAULT,
-    KEYMAP_LOADOUT_1
+    KEYMAP_GD,
+    KEYMAP_LOADOUT_1,
+    KEYMAP_LOADOUT_2,
+    KEYMAP_LOADOUT_3,
+    KEYMAP_LOADOUT_4,
+    KEYMAP_LOADOUT_5
 ]
 
 selected_keymap = ALL_KEYMAPS[0]
 
-Options = ["GD", "1", "2", "SAVE", "3", "4"]
+Options = ["GD", "1", "2", "3", "4", "5"]
 Boxes = [
     (4, 2, 36, 13),
     (46, 2, 36, 13),
@@ -68,7 +133,7 @@ Boxes = [
     (88, 17, 36, 13)
 ]
 
-def draw_main_menu():
+def main_menu():
     x, y, width, height = Boxes[0]
 
     display.fill(0)
@@ -97,8 +162,7 @@ def main_menu_nav(direction):
         loadout += 1
 
 
-
-draw_main_menu()
+main_menu()
 
 while True:
     event = KEY_MATRIX.events.get()
@@ -107,18 +171,27 @@ while True:
             if event.pressed:
                 if event.key_number == 4:
                     main_menu_nav("up")
-                    draw_main_menu()
+                    main_menu()
                 elif event.key_number == 1:
                     main_menu_nav("left")
-                    draw_main_menu()
+                    main_menu()
                 elif event.key_number == 7:
                     main_menu_nav("down")
-                    draw_main_menu()
+                    main_menu()
                 elif event.key_number == 8:
                     main_menu_nav("right")
-                    draw_main_menu()
+                    main_menu()
+                elif event.key_number == 6:
+                    selected_keymap = ALL_KEYMAPS[loadout]
+                    mode = "loadouts"
             
-        else:
+        elif mode == "loadouts":
+            if event.key_number == 0 and event.pressed:
+                KEYBOARD.release_all()
+                mode = "main_menu"
+                main_menu()
+                continue
+
             key = selected_keymap[event.key_number]
             if event.pressed:
                 KEYBOARD.press(key)

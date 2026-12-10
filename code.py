@@ -223,13 +223,12 @@ camera_position = 0
 
 Level1 = [
     (0, 28, "_", 200),
-    (6, 27, "#", "up"),
-    (6, 23, "#", "up"),
+    (5, 27, "#", "up"),
+    (5, 23, "#", "up"),
     (4, 21, "#", "up"),
-    (25, 27, "^", "up"),
-    (35, 27, "^", "up"),
-    (36, 27, "^", "up"),
-    (37, 27, "^", "up")
+    (14, 27, "^", "up"),
+    (15, 27, "^", "up"),
+    (16, 27, "^", "up")
 
 
     # (8, 4, "^", "down"),
@@ -245,7 +244,8 @@ def Level():
     display.fill(0)
 
     display.rect(15, int(player_y), 4, 4, 1) #player
-    display.text(str(time_warp), 100, 10, 1)
+    display.text(str(time_warp), 100, 0, 1)
+    display.text(str(frame_window), 100, 10, 1)
 
     for x, y, object, direction in Level1:
         object_x = int(x * 4 - camera_position)
@@ -273,13 +273,23 @@ def Level():
 
 player_y = 27
 velocity = 0
-gravity = 0.66
-jump_height = -3.8
+gravity = 1
+jump_height = -5
+frame_window = 0
 
 def Player():
-    global player_y, velocity, gravity
+    global player_y, velocity, gravity, frame_window
+
+    if velocity != 0 or player_y != 27:
+        frame_window += 1
 
     velocity += gravity
+
+    # Freezes the player at max jump height for testing
+    # if velocity > 0:
+    #     velocity = 0
+    #     return
+
     player_y += velocity
 
     if player_y >= 27:
@@ -330,6 +340,8 @@ while True:
                     selected_keymap = ALL_KEYMAPS[loadout]
                     mode = "loadouts"
                     camera_position = 0
+                    time_warp = 0
+                    frame_window = 0
                     full_send()
             
         elif mode == "loadouts":

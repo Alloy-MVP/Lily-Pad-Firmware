@@ -222,19 +222,22 @@ def GD():
 camera_position = 0
 
 Level1 = [
-    (8, 27, "^", "up"),
-    (9, 28, "_", 48),
-    (21, 27, "^", "up"),
-    (22, 27, "^", "up"),
-    (23, 28, "_", 28),
-    (30, 28, "#", "up"),
-    (31, 28, "#", "up"),
+    (0, 28, "_", 200),
+    (6, 27, "#", "up"),
+    (6, 23, "#", "up"),
+    (4, 21, "#", "up"),
+    (25, 27, "^", "up"),
+    (35, 27, "^", "up"),
+    (36, 27, "^", "up"),
+    (42, 27, "^", "up"),
+    (43, 27, "^", "up")
 
-    (8, 4, "^", "down"),
-    (21, 4, "^", "down"),
-    (22, 4, "^", "down"),
-    (30, 4, "#", "down"),
-    (31, 4, "#", "down")
+
+    # (8, 4, "^", "down"),
+    # (21, 4, "^", "down"),
+    # (22, 4, "^", "down"),
+    # (30, 4, "#", "down"),
+    # (31, 4, "#", "down")
 ]
 
 def Level():
@@ -242,8 +245,7 @@ def Level():
 
     display.fill(0)
 
-    display.rect(15, int(player_y), 5, 5, 1) #player
-    # display.hline(0, 31, 128, 1) #platform
+    display.rect(15, int(player_y), 4, 4, 1) #player
 
     for x, y, object, direction in Level1:
         object_x = x * 4 - camera_position
@@ -266,21 +268,27 @@ def Level():
             display.hline(object_x, y+3, direction, 1)
 
     display.show()
-    camera_position += 2
+    camera_position += 0
 
 
-player_y = 10
+player_y = 27
 velocity = 0
-gravity = 0.5
+gravity = 0.66
+jump_height = -3.8
 
 def Player():
     global player_y, velocity, gravity
 
     velocity += gravity
+
+    if velocity > 0:
+        velocity = 0
+        return
+
     player_y += velocity
 
-    if player_y >= 26:
-        player_y = 26
+    if player_y >= 27:
+        player_y = 27
         velocity = 0
 
 def Hitboxes():
@@ -334,8 +342,8 @@ while True:
                 continue
             
             if event.key_number == 4 and loadout == 0 and event.pressed:
-                if player_y == 26:
-                    velocity = -3.5
+                if player_y == 27:
+                    velocity = jump_height
 
 
             key = selected_keymap[event.key_number]

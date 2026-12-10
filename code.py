@@ -12,11 +12,27 @@ mode = "main_menu"
 items = 0
 loadout = 0
 Level1 = [
-    (8, 28, "^"),
-    (21, 28, "^"),
-    (22, 28, "^"),
-    (30, 28, "#"),
-    (31, 28, "#")
+    (8, 28, "^", "up"),
+    (9, 28, "_", "up"),
+    (10, 28, "_", "up"),
+    (11, 28, "_", "up"),
+    (12, 28, "_", "up"),
+    (13, 28, "_", "up"),
+    (14, 28, "_", "up"),
+    (15, 28, "_", "up"),
+    (16, 28, "_", "up"),
+    (17, 28, "_", "up"),
+    (21, 28, "^", "up"),
+    (22, 28, "^", "up"),
+    (26, 28, "_", "up"),
+    (30, 28, "#", "up"),
+    (31, 28, "#", "up"),
+
+    (8, 4, "^", "down"),
+    (21, 4, "^", "down"),
+    (22, 4, "^", "down"),
+    (30, 4, "#", "down"),
+    (31, 4, "#", "down")
 ]
 
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10, frequency=400000)
@@ -235,14 +251,25 @@ def Level():
     display.rect(15, int(player_y), 5, 5, 1) #player
     # display.hline(0, 31, 128, 1) #platform
 
-    for x, y, object in Level1:
+    for x, y, object, direction in Level1:
         object_x = x * 4 - camera_position
         if object == "^":
-            display.hline(object_x, y+3, 4, 1)
-            display.line(object_x, y+3, object_x+2, y, 1)
-            display.line(object_x+2, y, object_x+3, y+3, 1)
+            if direction == "up":
+                display.hline(object_x, y+3, 4, 1)
+                display.line(object_x, y+3, object_x+2, y, 1)
+                display.line(object_x+2, y, object_x+3, y+3, 1)
+            elif direction == "down":
+                display.hline(object_x, y, 4, 1)
+                display.line(object_x, y, object_x+2, y+3, 1)
+                display.line(object_x+2, y+3, object_x+3, y, 1)
+            elif direction == "left":
+                pass
+            elif direction == "right":
+                pass
         elif object == "#":
             display.fill_rect(object_x, y, 4, 4, 1)
+        elif object == "_":
+            display.hline(object_x, y+3, 4, 1)
 
     display.show()
     camera_position += 2
@@ -262,6 +289,9 @@ def Player():
         player_y = 26
         velocity = 0
 
+def Hitboxes():
+    # something that will stop the player using free noclip
+    pass
 
 def full_send(event=None):
     if mode == "main_menu":

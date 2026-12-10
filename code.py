@@ -246,7 +246,6 @@ def Level():
 
     display.rect(15, int(player_y), 4, 4, 1) #player
     display.text(str(time_warp), 100, 0, 1)
-    display.text(str(frame_window), 100, 10, 1)
 
     for x, y, object, direction in Level1:
         object_x = int(x * 4 - camera_position)
@@ -272,22 +271,21 @@ def Level():
         elif object == "_":
             display.hline(object_x, y+3, direction, 1)
 
+    display.text(str(colliding), 100, 10, 1)
     display.show()
-    camera_position += 2.1
+    camera_position += 2.1 * game_speed
 
-
+game_speed = 2
 player_y = 27
 velocity = 0
 gravity = 1
 jump_height = -5
-frame_window = False
 
 def Player():
-    global player_y, velocity, gravity, frame_window
+    global player_y, velocity, gravity
 
     # if velocity != 0 or player_y != 27:
 
-    frame_window = colliding
 
     velocity += gravity
 

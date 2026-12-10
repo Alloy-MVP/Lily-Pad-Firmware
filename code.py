@@ -229,8 +229,7 @@ Level1 = [
     (25, 27, "^", "up"),
     (35, 27, "^", "up"),
     (36, 27, "^", "up"),
-    (42, 27, "^", "up"),
-    (43, 27, "^", "up")
+    (37, 27, "^", "up")
 
 
     # (8, 4, "^", "down"),
@@ -246,9 +245,10 @@ def Level():
     display.fill(0)
 
     display.rect(15, int(player_y), 4, 4, 1) #player
+    display.text(str(time_warp), 100, 10, 1)
 
     for x, y, object, direction in Level1:
-        object_x = x * 4 - camera_position
+        object_x = int(x * 4 - camera_position)
         if object == "^":
             if direction == "up":
                 display.hline(object_x, y+3, 4, 1)
@@ -268,7 +268,7 @@ def Level():
             display.hline(object_x, y+3, direction, 1)
 
     display.show()
-    camera_position += 0
+    camera_position += 2.1
 
 
 player_y = 27
@@ -280,11 +280,6 @@ def Player():
     global player_y, velocity, gravity
 
     velocity += gravity
-
-    if velocity > 0:
-        velocity = 0
-        return
-
     player_y += velocity
 
     if player_y >= 27:
@@ -307,10 +302,13 @@ def full_send(event=None):
 
 full_send()
 
+time_warp = 0
+
 while True:
     if mode == "loadouts" and loadout == 0:
         Player()
         GD()
+        time.sleep(time_warp)
 
     event = KEY_MATRIX.events.get()
     if event:
@@ -341,9 +339,24 @@ while True:
                 full_send(event)
                 continue
             
-            if event.key_number == 4 and loadout == 0 and event.pressed:
-                if player_y == 27:
-                    velocity = jump_height
+            if loadout == 0 and event.pressed:
+                if event.key_number == 4:
+                    if player_y == 27:
+                        velocity = jump_height
+                elif event.key_number == 3:
+                    if time_warp == 0:
+                        time_warp = 0.25
+                    elif time_warp == 0.25:
+                        time_warp = 0.5
+                    elif time_warp == 0.5:
+                        time_warp = 1.0
+                elif event.key_number == 6:
+                    if time_warp == 1.0:
+                        time_warp = 0.5
+                    elif time_warp == 0.5:
+                        time_warp = 0.25
+                    elif time_warp == 0.25:
+                        time_warp = 0
 
 
             key = selected_keymap[event.key_number]

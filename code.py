@@ -13,7 +13,7 @@ items = 0
 loadout = 0
 Level1 = ("........^.....#......^^....##.....^.....")
 
-i2c = bitbangio.I2C(scl=board.D6, sda=board.D10)
+i2c = bitbangio.I2C(scl=board.D6, sda=board.D10, frequency=400000)
 display = adafruit_ssd1306.SSD1306_I2C(128, 32, i2c, addr=0x3C)
 
 KEYBOARD = Keyboard(usb_hid.devices)
@@ -215,21 +215,27 @@ def loadouts_screen(event=None):
 
         display.show()
 
-ms = 0
 
 def GD():
-    global ms
+    Level()
 
+def Level():
     display.fill(0)
 
     display.rect(15, 26, 5, 5, 1) #player
     display.hline(0, 31, 128, 1) #platform
 
-    TIME = time.monotonic()
-    display.text("MS:"+str(ms), 90, 10, 1)
-    display.show()
-    ms = int((time.monotonic() - TIME) * 1000)
+    for i in range(len(Level1)):
+        object = Level1[i]
+        x = i * 4
+        if object == "^":
+            display.hline(x, 23, 4, 1)
+            display.line(x, 23, x+2, 20, 1)
+            display.line(x+2, 20, x+3, 23, 1)
+        elif object == "#":
+            display.fill_rect(x, 20, 4, 4, 1)
 
+    display.show()
 
 
 def full_send(event=None):

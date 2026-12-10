@@ -11,7 +11,12 @@ playing: bool = False
 mode = "main_menu"
 items = 0
 loadout = 0
-Level1 = ("........^.....#......^^....##.....^.....")
+Level1 = [
+    (8, 28, "^"),
+    (21, 28, "^"),
+    (22, 28, "^"),
+    (25, 28, "#")
+]
 
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10, frequency=400000)
 display = adafruit_ssd1306.SSD1306_I2C(128, 32, i2c, addr=0x3C)
@@ -219,23 +224,27 @@ def loadouts_screen(event=None):
 def GD():
     Level()
 
+camera_position = 0
+
 def Level():
+    global camera_position
+
     display.fill(0)
 
     display.rect(15, 26, 5, 5, 1) #player
-    display.hline(0, 31, 128, 1) #platform
+    # display.hline(0, 31, 128, 1) #platform
 
-    for i in range(len(Level1)):
-        object = Level1[i]
-        x = i * 4
+    for x, y, object in Level1:
+        object_x = x * 4 - camera_position
         if object == "^":
-            display.hline(x, 23, 4, 1)
-            display.line(x, 23, x+2, 20, 1)
-            display.line(x+2, 20, x+3, 23, 1)
+            display.hline(object_x, y+3, 4, 1)
+            display.line(object_x, y+3, object_x+2, y, 1)
+            display.line(object_x+2, y, object_x+3, y+3, 1)
         elif object == "#":
-            display.fill_rect(x, 20, 4, 4, 1)
+            display.fill_rect(object_x, y, 4, 4, 1)
 
     display.show()
+    camera_position += 2
 
 
 def full_send(event=None):
@@ -273,6 +282,7 @@ while True:
                 elif event.key_number == 6:
                     selected_keymap = ALL_KEYMAPS[loadout]
                     mode = "loadouts"
+                    camera_position = 0
                     full_send()
             
         elif mode == "loadouts":

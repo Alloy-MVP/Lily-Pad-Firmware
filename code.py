@@ -15,7 +15,8 @@ Level1 = [
     (8, 28, "^"),
     (21, 28, "^"),
     (22, 28, "^"),
-    (25, 28, "#")
+    (30, 28, "#"),
+    (31, 28, "#")
 ]
 
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10, frequency=400000)
@@ -227,11 +228,11 @@ def GD():
 camera_position = 0
 
 def Level():
-    global camera_position
+    global camera_position, player_y
 
     display.fill(0)
 
-    display.rect(15, 26, 5, 5, 1) #player
+    display.rect(15, int(player_y), 5, 5, 1) #player
     # display.hline(0, 31, 128, 1) #platform
 
     for x, y, object in Level1:
@@ -245,6 +246,21 @@ def Level():
 
     display.show()
     camera_position += 2
+
+
+player_y = 10
+velocity = 0
+gravity = 0.5
+
+def Player():
+    global player_y, velocity, gravity
+
+    velocity += gravity
+    player_y += velocity
+
+    if player_y >= 26:
+        player_y = 26
+        velocity = 0
 
 
 def full_send(event=None):
@@ -261,6 +277,7 @@ full_send()
 
 while True:
     if mode == "loadouts" and loadout == 0:
+        Player()
         GD()
 
     event = KEY_MATRIX.events.get()
@@ -291,6 +308,10 @@ while True:
                 mode = "main_menu"
                 full_send(event)
                 continue
+            
+            if event.key_number == 4 and loadout == 0 and event.pressed:
+                if player_y == 26:
+                    velocity = -3.5
 
 
             key = selected_keymap[event.key_number]

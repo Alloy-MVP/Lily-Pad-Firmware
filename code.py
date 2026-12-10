@@ -11,29 +11,7 @@ playing: bool = False
 mode = "main_menu"
 items = 0
 loadout = 0
-Level1 = [
-    (8, 28, "^", "up"),
-    (9, 28, "_", "up"),
-    (10, 28, "_", "up"),
-    (11, 28, "_", "up"),
-    (12, 28, "_", "up"),
-    (13, 28, "_", "up"),
-    (14, 28, "_", "up"),
-    (15, 28, "_", "up"),
-    (16, 28, "_", "up"),
-    (17, 28, "_", "up"),
-    (21, 28, "^", "up"),
-    (22, 28, "^", "up"),
-    (26, 28, "_", "up"),
-    (30, 28, "#", "up"),
-    (31, 28, "#", "up"),
 
-    (8, 4, "^", "down"),
-    (21, 4, "^", "down"),
-    (22, 4, "^", "down"),
-    (30, 4, "#", "down"),
-    (31, 4, "#", "down")
-]
 
 i2c = bitbangio.I2C(scl=board.D6, sda=board.D10, frequency=400000)
 display = adafruit_ssd1306.SSD1306_I2C(128, 32, i2c, addr=0x3C)
@@ -243,6 +221,22 @@ def GD():
 
 camera_position = 0
 
+Level1 = [
+    (8, 27, "^", "up"),
+    (9, 28, "_", 48),
+    (21, 27, "^", "up"),
+    (22, 27, "^", "up"),
+    (23, 28, "_", 28),
+    (30, 28, "#", "up"),
+    (31, 28, "#", "up"),
+
+    (8, 4, "^", "down"),
+    (21, 4, "^", "down"),
+    (22, 4, "^", "down"),
+    (30, 4, "#", "down"),
+    (31, 4, "#", "down")
+]
+
 def Level():
     global camera_position, player_y
 
@@ -269,7 +263,7 @@ def Level():
         elif object == "#":
             display.fill_rect(object_x, y, 4, 4, 1)
         elif object == "_":
-            display.hline(object_x, y+3, 4, 1)
+            display.hline(object_x, y+3, direction, 1)
 
     display.show()
     camera_position += 2

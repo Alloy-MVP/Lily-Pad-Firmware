@@ -239,7 +239,8 @@ Level1 = [
 ]
 
 def Level():
-    global camera_position, player_y
+    global camera_position, player_y, colliding
+    colliding = False
 
     display.fill(0)
 
@@ -249,6 +250,10 @@ def Level():
 
     for x, y, object, direction in Level1:
         object_x = int(x * 4 - camera_position)
+        if object == "^" or object == "#":
+            if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
+                colliding = True
+
         if object == "^":
             if direction == "up":
                 display.hline(object_x, y+3, 4, 1)
@@ -275,13 +280,14 @@ player_y = 27
 velocity = 0
 gravity = 1
 jump_height = -5
-frame_window = 0
+frame_window = False
 
 def Player():
     global player_y, velocity, gravity, frame_window
 
-    if velocity != 0 or player_y != 27:
-        frame_window += 1
+    # if velocity != 0 or player_y != 27:
+
+    frame_window = colliding
 
     velocity += gravity
 
@@ -296,9 +302,14 @@ def Player():
         player_y = 27
         velocity = 0
 
-def Hitboxes():
-    # something that will stop the player using free noclip
-    pass
+
+colliding = False
+
+def Hitboxes(x1, y1, w1, h1, x2, y2, w2, h2):
+    colliding = False
+    if (y1 < y2 + h2) and (y2 < y1 + h1) and (x1 < x2 + w2) and (x2 < x1 + w1):
+        colliding = True
+    return(colliding)
 
 def full_send(event=None):
     if mode == "main_menu":
@@ -341,7 +352,6 @@ while True:
                     mode = "loadouts"
                     camera_position = 0
                     time_warp = 0
-                    frame_window = 0
                     full_send()
             
         elif mode == "loadouts":

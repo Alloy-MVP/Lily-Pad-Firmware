@@ -223,9 +223,9 @@ camera_position = 0
 
 Level1 = [
     (0, 28, "_", 200),
-    (5, 27, "#", "up"),
-    (5, 23, "#", "up"),
-    (4, 21, "#", "up"),
+    # (5, 27, "#", "up"),
+    # (5, 23, "#", "up"),
+    # (4, 21, "#", "up"),
     (14, 27, "^", "up"),
     (15, 27, "^", "up"),
     (16, 27, "^", "up")
@@ -239,8 +239,10 @@ Level1 = [
 ]
 
 def Level():
-    global camera_position, player_y, colliding
+    global camera_position, player_y, colliding, dead
     colliding = False
+    if not dead:
+        camera_position += 2.1 * game_speed
 
     display.fill(0)
 
@@ -248,44 +250,47 @@ def Level():
     display.text(str(time_warp), 100, 0, 1)
 
     for x, y, object, direction in Level1:
-        object_x = int(x * 4 - camera_position)
+        object_x = x * 4 - camera_position
         if object == "^" or object == "#":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
                 colliding = True
 
         if object == "^":
             if direction == "up":
-                display.hline(object_x, y+3, 4, 1)
-                display.line(object_x, y+3, object_x+2, y, 1)
-                display.line(object_x+2, y, object_x+3, y+3, 1)
+                display.hline(int(object_x), y+3, 4, 1)
+                display.line(int(object_x), y+3, int(object_x)+2, y, 1)
+                display.line(int(object_x)+2, y, int(object_x)+3, y+3, 1)
             elif direction == "down":
-                display.hline(object_x, y, 4, 1)
-                display.line(object_x, y, object_x+2, y+3, 1)
-                display.line(object_x+2, y+3, object_x+3, y, 1)
+                display.hline(int(object_x), y, 4, 1)
+                display.line(int(object_x), y, int(object_x)+2, y+3, 1)
+                display.line(int(object_x)+2, y+3, int(object_x)+3, y, 1)
             elif direction == "left":
                 pass
             elif direction == "right":
                 pass
         elif object == "#":
-            display.fill_rect(object_x, y, 4, 4, 1)
+            display.fill_rect(int(object_x), y, 4, 4, 1)
         elif object == "_":
-            display.hline(object_x, y+3, direction, 1)
+            display.hline(int(object_x), y+3, direction, 1)
+
+    if colliding:
+        dead = True
 
     display.text(str(colliding), 100, 10, 1)
     display.show()
-    camera_position += 2.1 * game_speed
 
-game_speed = 2
+dead = False
+game_speed = 1
 player_y = 27
 velocity = 0
 gravity = 1
 jump_height = -5
 
 def Player():
-    global player_y, velocity, gravity
+    global player_y, velocity, gravity, dead
 
-    # if velocity != 0 or player_y != 27:
-
+    if dead:
+        return
 
     velocity += gravity
 
@@ -325,8 +330,9 @@ time_warp = 0
 
 while True:
     if mode == "loadouts" and loadout == 0:
-        Player()
-        GD()
+        if not dead:
+            Player()
+            GD()
         time.sleep(time_warp)
 
     event = KEY_MATRIX.events.get()
@@ -377,6 +383,12 @@ while True:
                         time_warp = 0.25
                     elif time_warp == 0.25:
                         time_warp = 0
+                elif event.key_number == 8:
+                    if dead:
+                        dead = False
+                        player_y = 27
+                        velocity = 0
+                        camera_position = 0
 
 
             key = selected_keymap[event.key_number]

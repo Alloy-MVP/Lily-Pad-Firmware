@@ -226,20 +226,17 @@ Level1 = [
     # (5, 27, "#", "up"),
     # (5, 23, "#", "up"),
     # (4, 21, "#", "up"),
-    (14, 27, "^", "up"),
-    (15, 27, "^", "up"),
-    (16, 27, "^", "up")
+    (14, 4, "^", "up"),
+    (15, 4, "^", "up"),
+    (16, 4, "^", "up"),
 
+    (13, 27, "#", "up"),
 
-    # (8, 4, "^", "down"),
-    # (21, 4, "^", "down"),
-    # (22, 4, "^", "down"),
-    # (30, 4, "#", "down"),
-    # (31, 4, "#", "down")
+    (25, 27, "^", "up")
 ]
 
 def Level():
-    global camera_position, player_y, colliding, dead
+    global camera_position, player_y, colliding, dead, on_ground, velocity
     colliding = False
     if not dead:
         camera_position += 2.1 * game_speed
@@ -251,9 +248,18 @@ def Level():
 
     for x, y, object, direction in Level1:
         object_x = x * 4 - camera_position
-        if object == "^" or object == "#":
+        if object == "^":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
                 colliding = True
+        elif object == "#":
+            if velocity > 0 and 15 < object_x + 4 and 19 > object_x and player_y + 4 >= y:
+                player_y = y - 4
+                velocity = 0
+                on_ground = True
+            elif Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
+                dead = True
+
+
 
         if object == "^":
             if direction == "up":
@@ -281,16 +287,19 @@ def Level():
 
 dead = False
 game_speed = 1
-player_y = 27
+player_y = 10
 velocity = 0
 gravity = 1
 jump_height = -5
+on_ground = False
 
 def Player():
-    global player_y, velocity, gravity, dead
+    global player_y, velocity, gravity, dead, on_ground
 
     if dead:
         return
+
+    on_ground = False
 
     velocity += gravity
 
@@ -304,6 +313,7 @@ def Player():
     if player_y >= 27:
         player_y = 27
         velocity = 0
+        on_ground = True
 
 
 colliding = False
@@ -356,6 +366,7 @@ while True:
                     mode = "loadouts"
                     camera_position = 0
                     time_warp = 0
+                    dead = False
                     full_send()
             
         elif mode == "loadouts":
@@ -367,7 +378,7 @@ while True:
             
             if loadout == 0 and event.pressed:
                 if event.key_number == 4:
-                    if player_y == 27:
+                    if on_ground:
                         velocity = jump_height
                 elif event.key_number == 3:
                     if time_warp == 0:

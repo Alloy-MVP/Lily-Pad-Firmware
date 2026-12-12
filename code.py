@@ -230,18 +230,31 @@ Level1 = [
     (15, 4, "^", "up"),
     (16, 4, "^", "up"),
 
-    (13, 27, "#", "up"),
-
-    (25, 27, "^", "up")
+    (15, 27, "^", "up"),
+    (16, 27, "#", "up"),
+    (16, 23, "#", "up"),
+    (22, 20, "_", 4),
+    (25, 23, "_", 4),
+    (26, 23, "_", 4),
+    (30, 16, "_", 4),
+    (36, 13, "_", 4),
+    (39, 16, "_", 4),
+    (42, 23, "#", "up"),
+    (42, 27, "#", "up"),
+    (43, 23, "#", "up"),
+    (43, 27, "#", "up")
 ]
 
 def Level():
-    global camera_position, player_y, colliding, dead, on_ground, velocity
+    global camera_position, player_y, colliding, dead, on_ground, velocity, frames
     colliding = False
     on_ground = False
 
     if not dead:
-        camera_position += 2.1 * game_speed
+        camera_position += 2.5 * game_speed
+
+    if player_y < 27 or velocity > 0 and player_y == 27:
+        frames += 1
 
     display.fill(0)
 
@@ -287,16 +300,17 @@ def Level():
 
     display.rect(15, int(player_y), 4, 4, 1) #player
     display.text(str(time_warp), 100, 0, 1)
-    display.text(str(colliding), 100, 10, 1)
+    display.text(str(frames), 100, 10, 1)
     display.show()
 
 dead = False
 game_speed = 1
-player_y = 20
+player_y = 26
 velocity = 0
 gravity = 1
 jump_height = -5
 on_ground = False
+frames = 0
 
 def Player():
     global player_y, velocity, gravity, dead, on_ground
@@ -369,6 +383,7 @@ while True:
                     camera_position = 0
                     time_warp = 0
                     dead = False
+                    frames = 0
                     full_send()
             
         elif mode == "loadouts":
@@ -400,9 +415,10 @@ while True:
                 elif event.key_number == 8:
                     if dead:
                         dead = False
-                        player_y = 20
+                        player_y = 26
                         velocity = 0
                         camera_position = 0
+                        frames = 0
 
 
             key = selected_keymap[event.key_number]

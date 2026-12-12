@@ -238,13 +238,12 @@ Level1 = [
 def Level():
     global camera_position, player_y, colliding, dead, on_ground, velocity
     colliding = False
+    on_ground = False
+
     if not dead:
         camera_position += 2.1 * game_speed
 
     display.fill(0)
-
-    display.rect(15, int(player_y), 4, 4, 1) #player
-    display.text(str(time_warp), 100, 0, 1)
 
     for x, y, object, direction in Level1:
         object_x = x * 4 - camera_position
@@ -258,7 +257,11 @@ def Level():
                 on_ground = True
             elif Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
                 dead = True
-
+        elif object == "_":
+            if velocity > 0 and 15 < object_x + direction and 19 > object_x and player_y + 4 >= y + 3:
+                player_y = y - 1
+                velocity = 0
+                on_ground = True
 
 
         if object == "^":
@@ -282,12 +285,14 @@ def Level():
     if colliding:
         dead = True
 
+    display.rect(15, int(player_y), 4, 4, 1) #player
+    display.text(str(time_warp), 100, 0, 1)
     display.text(str(colliding), 100, 10, 1)
     display.show()
 
 dead = False
 game_speed = 1
-player_y = 10
+player_y = 20
 velocity = 0
 gravity = 1
 jump_height = -5
@@ -299,7 +304,6 @@ def Player():
     if dead:
         return
 
-    on_ground = False
 
     velocity += gravity
 
@@ -310,10 +314,8 @@ def Player():
 
     player_y += velocity
 
-    if player_y >= 27:
-        player_y = 27
-        velocity = 0
-        on_ground = True
+    if player_y > 30 or player_y < 0:
+        dead = True
 
 
 colliding = False
@@ -380,6 +382,7 @@ while True:
                 if event.key_number == 4:
                     if on_ground:
                         velocity = jump_height
+                        on_ground = False
                 elif event.key_number == 3:
                     if time_warp == 0:
                         time_warp = 0.25
@@ -397,7 +400,7 @@ while True:
                 elif event.key_number == 8:
                     if dead:
                         dead = False
-                        player_y = 27
+                        player_y = 20
                         velocity = 0
                         camera_position = 0
 

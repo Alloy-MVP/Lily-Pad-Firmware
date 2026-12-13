@@ -219,10 +219,9 @@ def loadouts_screen(event=None):
 def GD():
     Level()
 
-camera_position = 0
 
 Level1 = [
-    (0, 28, "_", 180),
+    (0, 28, "_", 500),
     # (5, 27, "#", "up"),
     # (5, 23, "#", "up"),
     # (4, 21, "#", "up"),
@@ -243,7 +242,10 @@ Level1 = [
     (142, 23, "#", "up"),
     (142, 27, "#", "up"),
     (146, 23, "#", "up"),
-    (146, 27, "#", "up")
+    (146, 27, "#", "up"),
+    (158, 12, "_", 4),
+    (170, 4, "_", 4)
+
     # (50, 23, "_", 4),
     # (52, 23, "_", 4),
     # (60, 16, "_", 4),
@@ -256,12 +258,12 @@ Level1 = [
 ]
 
 def Level():
-    global camera_position, player_y, colliding, dead, on_ground, velocity, frames
+    global camera_x, player_y, colliding, dead, on_ground, velocity, frames, camera_y
     colliding = False
     on_ground = False
 
     if not dead:
-        camera_position += 2.1 * game_speed
+        camera_x += 2.1 * game_speed
 
     if player_y < 27 or velocity > 0 and player_y == 27:
         frames += 1
@@ -269,7 +271,8 @@ def Level():
     display.fill(0)
 
     for x, y, object, direction in Level1:
-        object_x = x - camera_position
+        object_x = int(x - camera_x)
+        object_y = int(y - camera_y)
         if object == "^":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
                 colliding = True
@@ -289,33 +292,36 @@ def Level():
 
         if object == "^":
             if direction == "up":
-                display.hline(int(object_x), y+3, 4, 1)
-                display.line(int(object_x), y+3, int(object_x)+2, y, 1)
-                display.line(int(object_x)+2, y, int(object_x)+3, y+3, 1)
+                display.hline(int(object_x), object_y+3, 4, 1)
+                display.line(int(object_x), object_y+3, int(object_x)+2, object_y, 1)
+                display.line(int(object_x)+2, object_y, int(object_x)+3, object_y+3, 1)
             elif direction == "down":
-                display.hline(int(object_x), y, 4, 1)
-                display.line(int(object_x), y, int(object_x)+2, y+3, 1)
-                display.line(int(object_x)+2, y+3, int(object_x)+3, y, 1)
+                display.hline(int(object_x), object_y, 4, 1)
+                display.line(int(object_x), object_y, int(object_x)+2, object_y+3, 1)
+                display.line(int(object_x)+2, object_y+3, int(object_x)+3, object_y, 1)
             elif direction == "left":
                 pass
             elif direction == "right":
                 pass
         elif object == "#":
-            display.fill_rect(int(object_x), y, 4, 4, 1)
+            display.fill_rect(int(object_x), object_y, 4, 4, 1)
         elif object == "_":
-            display.hline(int(object_x), y+3, direction, 1)
+            display.hline(int(object_x), object_y+3, direction, 1)
 
     if colliding:
         dead = True
 
-    display.rect(15, int(player_y), 4, 4, 1) #player
+    camera_y = player_y - 13
+    display.rect(15, int(player_y - camera_y), 4, 4, 1) #player
     display.text(str(time_warp), 100, 0, 1)
-    display.text(str(player_y), 80, 10, 1)
+    display.text(str(dead), 80, 10, 1)
     display.show()
 
 dead = False
 game_speed = 1
 player_y = 26
+camera_x = 0
+camera_y = 0
 velocity = 0
 gravity = 0.9
 jump_height = -4.4
@@ -338,7 +344,7 @@ def Player():
 
     player_y += velocity
 
-    if player_y > 30 or player_y < 0:
+    if player_y > 100 or player_y < -100:
         dead = True
 
 
@@ -390,7 +396,8 @@ while True:
                 elif event.key_number == 6:
                     selected_keymap = ALL_KEYMAPS[loadout]
                     mode = "loadouts"
-                    camera_position = 0
+                    camera_x = 0
+                    camera_y = 0
                     time_warp = 0
                     dead = False
                     frames = 0
@@ -427,7 +434,8 @@ while True:
                         dead = False
                         player_y = 26
                         velocity = 0
-                        camera_position = 0
+                        camera_x = 0
+                        camera_y = 0
                         frames = 0
 
 

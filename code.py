@@ -230,19 +230,19 @@ Level1 = [
     (15, 4, "^", "up"),
     (16, 4, "^", "up"),
 
-    (15, 27, "^", "up"),
-    (16, 27, "#", "up"),
-    (16, 23, "#", "up"),
-    (22, 20, "_", 4),
-    (25, 23, "_", 4),
-    (26, 23, "_", 4),
-    (30, 16, "_", 4),
-    (36, 13, "_", 4),
-    (39, 16, "_", 4),
-    (42, 23, "#", "up"),
-    (42, 27, "#", "up"),
-    (43, 23, "#", "up"),
-    (43, 27, "#", "up")
+    (64, 27, "^", "up"),
+    (68, 27, "#", "up"),
+    (68, 23, "#", "up"),
+    (86, 20, "_", 4),
+    # (50, 23, "_", 4),
+    # (52, 23, "_", 4),
+    # (60, 16, "_", 4),
+    # (72, 13, "_", 4),
+    # (78, 16, "_", 4),
+    # (84, 23, "#", "up"),
+    # (84, 27, "#", "up"),
+    # (86, 23, "#", "up"),
+    # (86, 27, "#", "up")
 ]
 
 def Level():
@@ -251,7 +251,7 @@ def Level():
     on_ground = False
 
     if not dead:
-        camera_position += 2.5 * game_speed
+        camera_position += 2.1 * game_speed
 
     if player_y < 27 or velocity > 0 and player_y == 27:
         frames += 1
@@ -259,7 +259,7 @@ def Level():
     display.fill(0)
 
     for x, y, object, direction in Level1:
-        object_x = x * 4 - camera_position
+        object_x = x - camera_position
         if object == "^":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
                 colliding = True
@@ -300,15 +300,15 @@ def Level():
 
     display.rect(15, int(player_y), 4, 4, 1) #player
     display.text(str(time_warp), 100, 0, 1)
-    display.text(str(frames), 100, 10, 1)
+    display.text(str(frames), 80, 10, 1)
     display.show()
 
 dead = False
 game_speed = 1
 player_y = 26
 velocity = 0
-gravity = 1
-jump_height = -5
+gravity = 0.9
+jump_height = -4.4
 on_ground = False
 frames = 0
 
@@ -322,7 +322,7 @@ def Player():
     velocity += gravity
 
     # Freezes the player at max jump height for testing
-    # if velocity > 0:
+    # if velocity >= 0 and player_y <= 25:
     #     velocity = 0
     #     return
 

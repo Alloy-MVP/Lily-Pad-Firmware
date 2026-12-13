@@ -221,7 +221,7 @@ def GD():
 
 
 Level1 = [
-    (0, 28, "_", 500),
+    (0, 80, "_", 500),
     # (5, 27, "#", "up"),
     # (5, 23, "#", "up"),
     # (4, 21, "#", "up"),
@@ -229,32 +229,29 @@ Level1 = [
     (15, 4, "^", "up"),
     (16, 4, "^", "up"),
 
-    (64, 27, "^", "up"),
-    (68, 27, "#", "up"),
-    (68, 23, "#", "up"),
-    (86, 20, "_", 4),
-    (94, 24, "_", 4),
-    (98, 24, "_", 4),
-    (110, 16, "_", 4),
-    (126, 12, "_", 4),
-    (134, 7, "^", "down"),
-    (134, 16, "_", 4),
-    (142, 23, "#", "up"),
-    (142, 27, "#", "up"),
-    (146, 23, "#", "up"),
-    (146, 27, "#", "up"),
-    (158, 12, "_", 4),
-    (170, 4, "_", 4)
-
-    # (50, 23, "_", 4),
-    # (52, 23, "_", 4),
-    # (60, 16, "_", 4),
-    # (72, 13, "_", 4),
-    # (78, 16, "_", 4),
-    # (84, 23, "#", "up"),
-    # (84, 27, "#", "up"),
-    # (86, 23, "#", "up"),
-    # (86, 27, "#", "up")
+    (64, 77, "^", "up"),
+    (68, 77, "#", "up"),
+    (68, 73, "#", "up"),
+    (86, 73, "_", 4),
+    (94, 77, "_", 4),
+    (98, 77, "_", 4),
+    (110, 69, "_", 4),
+    (126, 65, "_", 4),
+    (134, 57, "^", "down"),
+    (134, 69, "_", 4),
+    (142, 73, "#", "up"),
+    (142, 77, "#", "up"),
+    (146, 73, "#", "up"),
+    (146, 77, "#", "up"),
+    (158, 65, "_", 4),
+    (170, 57, "_", 4),
+    (182, 49, "_", 4),
+    (190, 31, "#", "up"),
+    (190, 35, "^", "down"),
+    (190, 53, "_", 4),
+    (194, 53, "_", 4),
+    (198, 49, "^", "up"),
+    (198, 53, "_", 4)
 ]
 
 def Level():
@@ -265,8 +262,8 @@ def Level():
     if not dead:
         camera_x += 2.1 * game_speed
 
-    if player_y < 27 or velocity > 0 and player_y == 27:
-        frames += 1
+    # if player_y < 27 or velocity > 0 and player_y == 27:
+    #     frames += 1
 
     display.fill(0)
 
@@ -275,17 +272,19 @@ def Level():
         object_y = int(y - camera_y)
         if object == "^":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
-                colliding = True
+                # dead = True
+                pass
         elif object == "#":
             if velocity > 0 and 15 < object_x + 4 and 19 > object_x and player_y + 4 >= y:
                 player_y = y - 4
                 velocity = 0
                 on_ground = True
             elif Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
-                dead = True
+                # dead = True
+                pass
         elif object == "_":
-            if velocity > 0 and 15 < object_x + direction and 19 > object_x and player_y + 4 >= y + 3:
-                player_y = y - 1
+            if velocity > 0 and 15 < object_x + direction and 19 > object_x and player_y + 4 >= y:
+                player_y = y - 4
                 velocity = 0
                 on_ground = True
 
@@ -306,10 +305,8 @@ def Level():
         elif object == "#":
             display.fill_rect(int(object_x), object_y, 4, 4, 1)
         elif object == "_":
-            display.hline(int(object_x), object_y+3, direction, 1)
+            display.hline(int(object_x), object_y, direction, 1)
 
-    if colliding:
-        dead = True
 
     camera_y = player_y - 13
     display.rect(15, int(player_y - camera_y), 4, 4, 1) #player
@@ -319,7 +316,7 @@ def Level():
 
 dead = False
 game_speed = 1
-player_y = 26
+player_y = 56
 camera_x = 0
 camera_y = 0
 velocity = 0
@@ -336,6 +333,7 @@ def Player():
 
 
     velocity += gravity
+    # on_ground = True
 
     # Freezes the player at max jump height for testing
     # if velocity >= 0 and player_y <= 25:
@@ -432,7 +430,7 @@ while True:
                 elif event.key_number == 8:
                     if dead:
                         dead = False
-                        player_y = 26
+                        player_y = 76
                         velocity = 0
                         camera_x = 0
                         camera_y = 0

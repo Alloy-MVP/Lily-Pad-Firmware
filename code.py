@@ -298,7 +298,7 @@ Level1 = [
 ]
 
 def Level():
-    global camera_x, player_y, colliding, dead, on_ground, velocity, frames, camera_y
+    global camera_x, player_y, colliding, dead, on_ground, velocity, frames, camera_y, last_frame_player_y
     colliding = False
     on_ground = False
 
@@ -315,18 +315,16 @@ def Level():
         object_y = int(y - camera_y)
         if object == "^":
             if Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
-                # dead = True
-                pass
+                dead = True
         elif object == "#":
-            if velocity > 0 and 15 < object_x + 4 and 19 > object_x and player_y + 4 >= y:
+            if velocity > 0 and 15 < object_x + 4 and 19 > object_x and player_y + 4 >= y and last_frame_player_y + 4 <= y:
                 player_y = y - 4
                 velocity = 0
                 on_ground = True
             elif Hitboxes(15, int(player_y), 4, 4, object_x, y, 4, 4):
-                # dead = True
-                pass
+                dead = True
         elif object == "_":
-            if velocity > 0 and 15 < object_x + direction and 19 > object_x and player_y + 4 >= y:
+            if velocity > 0 and 15 < object_x + direction and 19 > object_x and player_y + 4 >= y and last_frame_player_y + 4 <= y:
                 player_y = y - 4
                 velocity = 0
                 on_ground = True
@@ -359,7 +357,8 @@ def Level():
 
 dead = False
 game_speed = 1
-player_y = 66
+last_frame_player_y = 0
+player_y = 76
 camera_x = 0
 camera_y = 0
 velocity = 0
@@ -369,17 +368,16 @@ on_ground = False
 frames = 0
 
 def Player():
-    global player_y, velocity, gravity, dead, on_ground
+    global player_y, velocity, gravity, dead, on_ground, last_frame_player_y
 
     if dead:
         return
 
-
-    # velocity += gravity
-    on_ground = True
+    last_frame_player_y = player_y
+    velocity += gravity
 
     # Freezes the player at max jump height for testing
-    # if velocity >= 0 and player_y <= 25:
+    # if velocity >= 0 and player_y <= 75:
     #     velocity = 0
     #     return
 
@@ -412,12 +410,6 @@ full_send()
 time_warp = 0
 
 while True:
-    if mode == "loadouts" and loadout == 0:
-        if not dead:
-            Player()
-            GD()
-        time.sleep(time_warp)
-
     event = KEY_MATRIX.events.get()
     if event:
         if mode == "main_menu":
@@ -488,4 +480,8 @@ while True:
                 elif event.released:
                     KEYBOARD.release(key)
                     full_send(event)
-
+    if mode == "loadouts" and loadout == 0:
+        if not dead:
+            Player()
+            GD()
+        time.sleep(time_warp)

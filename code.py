@@ -302,9 +302,6 @@ def Level():
     colliding = False
     on_ground = False
 
-    if not dead:
-        camera_x += 2.1 * game_speed
-
     # if player_y < 27 or velocity > 0 and player_y == 27:
     #     frames += 1
 
@@ -374,7 +371,8 @@ def Player():
         return
 
     last_frame_player_y = player_y
-    velocity += gravity
+    if not on_ground:
+        velocity += gravity
 
     # Freezes the player at max jump height for testing
     # if velocity >= 0 and player_y <= 75:
@@ -482,6 +480,8 @@ while True:
                     full_send(event)
     if mode == "loadouts" and loadout == 0:
         if not dead:
+            # camera_x += 2.1 * game_speed
+            camera_x += 1.8 * game_speed
             Player()
             GD()
         time.sleep(time_warp)

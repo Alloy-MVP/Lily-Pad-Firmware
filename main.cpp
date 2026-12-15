@@ -3,7 +3,6 @@
 # include "u8g2.h"
 # include "hardware/gpio.h"
 
-
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
     switch(message)
@@ -65,7 +64,7 @@ uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *
 
             else
             {
-                sleep_us(2);
+                busy_wait_at_least_cycles(156);
             }
 
             break;
@@ -88,10 +87,8 @@ int main()
     u8g2_DrawBox(&display, 0, 0, 128, 32);
     u8g2_SendBuffer(&display);
 
-
     while (true)
     {
-        printf("Running?!?!?");
-        sleep_ms(1000);
+        printf("Running...");
     }
 }

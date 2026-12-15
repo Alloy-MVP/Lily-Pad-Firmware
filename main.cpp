@@ -2,6 +2,9 @@
 # include "pico/stdlib.h"
 # include "u8g2.h"
 # include "hardware/gpio.h"
+# include "pico/time.h"
+# include "hardware/pio.h"
+# include "blink.pio.h"
 
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
@@ -73,6 +76,21 @@ uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *
 }
 
 
+void PIO_I2C()
+{
+    PIO pio = pio0;
+    uint sm = 0;
+    uint offset = pio_add_program(pio, &i2c_program);
+    pio_sm_config c = i2c_program_get_default_config(offset);
+
+    sm_config_set_out_shift(&c, false, true, 16);
+    sm_config_set_in_shift(&c, false, true, 8);
+
+    float div = (float)clock_get_hz(clk_sys) / (32 * 100000);
+    sm_config_set_clkdiv(&c, div);
+}
+
+
 
 int main()
 {
@@ -87,8 +105,18 @@ int main()
     u8g2_DrawBox(&display, 0, 0, 128, 32);
     u8g2_SendBuffer(&display);
 
+    uint64_t frames = 0;
+    uint64_t last_time = time_us_64();
+
     while (true)
     {
-        printf("Running...");
+        u8g2_SendBuffer(&display);
+        frames++;
+        if (time_us_64() - last_time >= 1000000)
+        {
+            printf("FPS: %llu\n", frames);
+            frames = 0;
+            last_time = time_us_64();
+        }
     }
 }

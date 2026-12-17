@@ -82,7 +82,6 @@ uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *
     return 1;
 }
 
-
 void PIO_I2C()
 {
     PIO pio = pio0;
@@ -132,6 +131,67 @@ uint16_t PIO_data_prep(uint8_t data)
 {
     return (data << 1) | (1u << 0);
 }
+
+bool PIO_I2C_ERROR_CHECK(PIO pio, uint sm)
+{
+    return pio_interrupt_get(pio, sm);
+}
+
+void PIO_I2C_RX_ENABLE(PIO pio, uint sm, bool en)
+{
+    if (en)
+        hw_set_bits(&pio->sm[sm].shiftctrl, PIO_SM0_SHIFTCTRL_AUTOPUSH_BITS);
+    else
+        hw_clear_bits(&pio->sm[sm].shiftctrl, PIO_SM0_SHIFTCTRL_AUTOPUSH_BITS);
+}
+
+static inline void PIO_I2C_PUT16(PIO pio, uint sm, uint16_t data)
+{
+    while (pio_sm_is_tx_fifo_full(pio, sm))
+        *(io_rw_16 *)&pio->txf[sm] = data;
+}
+
+void PIO_I2C_PUT(PIO pio, uint sm, uint16_t data)
+{
+    while (pio_sm_is_tx_fifo_full(pio, sm))
+    {
+        if (PIO_I2C_ERROR_CHECK(pio, sm))
+        {
+            return;
+        }
+    }
+
+    if (PIO_I2C_ERROR_CHECK(pio, sm))
+    {
+        return;
+    }
+
+    *(io_rw_16 *)&pio->txf[sm] = data;
+}
+
+void PIO_I2C_START(PIO pio, uint sm)
+{
+    PIO_I2C_PUT(pio, sm, 2u << 10);
+    PIO_I2C_PUT(pio, sm, set_scl_sda_program_instructions[I2C_SC1_SD0]);
+    PIO_I2C_PUT(pio, sm, set_scl_sda_program_instructions[I2C_SC0_SD0]);
+    PIO_I2C_PUT(pio, sm, pio_encode_mov(pio_isr, pio_null));
+}
+
+void PIO_I2C_STOP(PIO pio, uint sm)
+{
+    PIO_I2C_PUT(pio, sm, 2u << 10);
+    PIO_I2C_PUT(pio, sm, set_scl_sda_program_instructions[I2C_SC0_SD0]);
+    PIO_I2C_PUT(pio, sm, set_scl_sda_program_instructions[I2C_SC1_SD0]);
+    PIO_I2C_PUT(pio, sm, set_scl_sda_program_instructions[I2C_SC1_SD1]);
+}
+
+static void PIO_I2C_WAIT(PIO pio, uint sm)
+{
+    pio->fdebug = 1u << (PIO_FDEBUG_TXSTALL_LSB + sm);
+    while (!(pio->fdebug & 1u << (PIO_FDEBUG_TXSTALL_LSB + sm) || PIO_I2C_ERROR_CHECK(pio, sm)))
+        tight_loop_contents();
+}
+
 
 uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {

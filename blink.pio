@@ -31,3 +31,10 @@ do_exec:
     out exec, 16
     jmp x-- do_exec
 .wrap
+
+.program set_scl_sda
+.side_set 1 opt
+    set_pindirs, 0 side 0 [7]
+    set_pindirs, 1 side 0 [7]
+    set_pindirs, 0 side 1 [7]
+    set_pindirs, 1 side 1 [7]

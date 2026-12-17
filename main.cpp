@@ -5,6 +5,10 @@
 # include "pico/time.h"
 # include "hardware/pio.h"
 # include "blink.pio.h"
+# include "hardware/clocks.h"
+
+// SCL_PIN = 0
+// SDA_PIN = 3
 
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
@@ -83,11 +87,37 @@ void PIO_I2C()
     uint offset = pio_add_program(pio, &i2c_program);
     pio_sm_config c = i2c_program_get_default_config(offset);
 
+    sm_config_set_out_pins(&c, 3, 1);
+    sm_config_set_set_pins(&c, 3, 1);
+    sm_config_set_in_pins(&c, 3);
+    sm_config_set_sideset_pins(&c, 0);
+    sm_config_set_jmp_pin(&c, 3);
+
     sm_config_set_out_shift(&c, false, true, 16);
     sm_config_set_in_shift(&c, false, true, 8);
 
     float div = (float)clock_get_hz(clk_sys) / (32 * 100000);
     sm_config_set_clkdiv(&c, div);
+
+    gpio_pull_up(0);
+    gpio_pull_up(3);
+
+    uint32_t both_pins = (1u << 0) | (1u << 3);
+    
+    pio_sm_set_pins_with_mask(pio, sm, both_pins, both_pins);
+    pio_sm_set_pindirs_with_mask(pio, sm, both_pins, both_pins);
+    pio_gpio_init(pio, 0);
+    gpio_set_oeover(0, GPIO_OVERRIDE_INVERT);
+    pio_gpio_init(pio, 3);
+    gpio_set_oeover(3, GPIO_OVERRIDE_INVERT);
+    pio_sm_set_pins_with_mask(pio, sm, 0, both_pins);
+
+    pio_set_irq0_source_enabled(pio, (enum pio_interrupt_source) ((uint) pis_interrupt0 + sm), false);
+    pio_set_irq1_source_enabled(pio, (enum pio_interrupt_source) ((uint) pis_interrupt0 + sm), false);
+    pio_interrupt_clear(pio, sm);
+
+    pio_sm_init(pio, sm, offset + i2c_offset_entry_point, &c);
+    pio_sm_set_enabled(pio, sm, true);
 }
 
 
@@ -104,19 +134,4 @@ int main()
     u8g2_SetDrawColor(&display, 1);
     u8g2_DrawBox(&display, 0, 0, 128, 32);
     u8g2_SendBuffer(&display);
-
-    uint64_t frames = 0;
-    uint64_t last_time = time_us_64();
-
-    while (true)
-    {
-        u8g2_SendBuffer(&display);
-        frames++;
-        if (time_us_64() - last_time >= 1000000)
-        {
-            printf("FPS: %llu\n", frames);
-            frames = 0;
-            last_time = time_us_64();
-        }
-    }
 }

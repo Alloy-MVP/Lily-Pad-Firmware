@@ -13,51 +13,18 @@
 uint8_t display_data[32];
 uint8_t data_index = 0;
 
+enum
+{
+    I2C_SC0_SD0 = 0,
+    I2C_SC0_SD1,
+    I2C_SC1_SD0,
+    I2C_SC1_SD1
+};
+
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
     switch(message)
     {
-        case U8X8_MSG_GPIO_AND_DELAY_INIT:
-            gpio_init(0);
-            gpio_init(3);
-            gpio_set_dir(0, GPIO_IN);
-            gpio_set_dir(3, GPIO_IN);
-            break;
-        
-        case U8X8_MSG_GPIO_I2C_CLOCK:
-
-        case U8X8_MSG_GPIO_I2C_DATA:
-            if (message == U8X8_MSG_GPIO_I2C_CLOCK)
-            {
-                uint8_t pin = 0;
-                if (number == 0)
-                {
-                    gpio_put(pin, 0);
-                    gpio_set_dir(pin, GPIO_OUT);
-                }
-                
-                else
-                {
-                    gpio_set_dir(pin, GPIO_IN);
-                }
-            }
-
-            else
-            {
-                uint8_t pin = 3;
-                if (number == 0)
-                {
-                    gpio_put(pin, 0);
-                    gpio_set_dir(pin, GPIO_OUT);
-                }
-
-                else
-                {
-                    gpio_set_dir(pin, GPIO_IN);
-                }
-            }
-            break;
-
         case U8X8_MSG_DELAY_MILLI:
             sleep_ms(number);
             break;
@@ -98,7 +65,7 @@ void PIO_I2C()
     sm_config_set_out_shift(&c, false, true, 16);
     sm_config_set_in_shift(&c, false, true, 8);
 
-    float div = (float)clock_get_hz(clk_sys) / (32 * 100000);
+    float div = (float)clock_get_hz(clk_sys) / (32 * 400000);
     sm_config_set_clkdiv(&c, div);
 
     gpio_pull_up(0);
@@ -122,16 +89,6 @@ void PIO_I2C()
     pio_sm_set_enabled(pio, sm, true);
 }
 
-void PIO_data(uint16_t data)
-{
-    pio_sm_put_blocking(pio0, 0, data);
-}
-
-uint16_t PIO_data_prep(uint8_t data)
-{
-    return (data << 1) | (1u << 0);
-}
-
 bool PIO_I2C_ERROR_CHECK(PIO pio, uint sm)
 {
     return pio_interrupt_get(pio, sm);
@@ -148,7 +105,8 @@ void PIO_I2C_RX_ENABLE(PIO pio, uint sm, bool en)
 static inline void PIO_I2C_PUT16(PIO pio, uint sm, uint16_t data)
 {
     while (pio_sm_is_tx_fifo_full(pio, sm))
-        *(io_rw_16 *)&pio->txf[sm] = data;
+        ;
+    *(io_rw_16 *)&pio->txf[sm] = data;
 }
 
 void PIO_I2C_PUT(PIO pio, uint sm, uint16_t data)
@@ -192,6 +150,41 @@ static void PIO_I2C_WAIT(PIO pio, uint sm)
         tight_loop_contents();
 }
 
+void PIO_I2C_ERROR_RESUME(PIO pio, uint sm)
+{
+    pio_sm_drain_tx_fifo(pio, sm);
+    pio_sm_exec(pio, sm, (pio->sm[sm].execctrl & PIO_SM0_EXECCTRL_WRAP_BOTTOM_BITS) >> PIO_SM0_EXECCTRL_WRAP_BOTTOM_LSB);
+    pio_interrupt_clear(pio, sm);
+}
+
+int PIO_I2C_WRITE(PIO pio, uint sm, uint8_t addr, uint8_t *txbuf, uint len)
+{
+    int err = 0;
+    PIO_I2C_START(pio, sm);
+    PIO_I2C_RX_ENABLE(pio, sm, false);
+    PIO_I2C_PUT16(pio, sm, (addr << 2) | 1u);
+    
+    while (len && !PIO_I2C_ERROR_CHECK(pio, sm))
+    {
+        if (!pio_sm_is_tx_fifo_full(pio, sm))
+        {
+            --len;
+            PIO_I2C_PUT(pio, sm, (*txbuf++ << 1) | ((len == 0) << 9) | 1u);
+        }
+    }
+
+    PIO_I2C_STOP(pio, sm);
+    PIO_I2C_WAIT(pio, sm);
+
+    if (PIO_I2C_ERROR_CHECK(pio, sm))
+    {
+        err = -1;
+        PIO_I2C_ERROR_RESUME(pio, sm);
+        PIO_I2C_STOP(pio, sm);
+    }
+
+    return err;
+}
 
 uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
@@ -215,7 +208,8 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
             break;
         
         case U8X8_MSG_BYTE_END_TRANSFER:
-            break;    
+            PIO_I2C_WRITE(pio0, 0, u8x8_GetI2CAddress(display) >> 1, display_data, data_index);
+            break;
     }
     return 1;
 }
@@ -224,9 +218,10 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
 int main()
 {
     stdio_init_all();
+    PIO_I2C();
     u8g2_t display;
 
-    u8g2_Setup_ssd1306_i2c_128x32_univision_f(&display, U8G2_R0, u8x8_byte_sw_i2c, u8g2_to_display);
+    u8g2_Setup_ssd1306_i2c_128x32_univision_f(&display, U8G2_R0, u8g2_to_PIO, u8g2_to_display);
 
     u8g2_InitDisplay(&display);
     u8g2_SetPowerSave(&display, 0);

@@ -225,22 +225,15 @@ int main()
 
     u8g2_InitDisplay(&display);
     u8g2_SetPowerSave(&display, 0);
-    u8g2_SetDrawColor(&display, 1);
-    u8g2_DrawBox(&display, 0, 0, 128, 32);
-    u8g2_SendBuffer(&display);
 
-    uint64_t frames = 0;
-    uint64_t last_time = time_us_64();
+    u8g2_ClearBuffer(&display);
+    u8g2_SetDrawColor(&display, 1);
+    u8g2_SetFont(&display, u8g2_font_6x12_tf);
+    u8g2_DrawStr(&display, 0, 16, "Funny text");
+    u8g2_SendBuffer(&display);
 
     while (true)
     {
-        u8g2_SendBuffer(&display);
-        frames++;
-        if (time_us_64() - last_time >= 1000000)
-        {
-            printf("FPS: %llu\n", frames);
-            frames = 0;
-            last_time = time_us_64();
-        }
+        ;
     }
 }

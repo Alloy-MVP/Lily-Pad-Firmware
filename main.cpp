@@ -215,6 +215,11 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
 }
 
 
+int Display_FPS = 0;
+int FPS = 0;
+char text[20];
+
+
 int main()
 {
     stdio_init_all();
@@ -229,11 +234,24 @@ int main()
     u8g2_ClearBuffer(&display);
     u8g2_SetDrawColor(&display, 1);
     u8g2_SetFont(&display, u8g2_font_6x12_tf);
-    u8g2_DrawStr(&display, 0, 16, "Funny text");
     u8g2_SendBuffer(&display);
+
+    uint64_t previous_time = time_us_64();
 
     while (true)
     {
-        ;
+        snprintf(text, sizeof(text), "%d", Display_FPS);
+        u8g2_ClearBuffer(&display);
+        u8g2_DrawStr(&display, 100, 16, text);
+        u8g2_SendBuffer(&display);
+        FPS++;
+
+        if (time_us_64() - previous_time >= 1000000)
+        {
+            Display_FPS = FPS;
+            FPS = 0;
+            previous_time = time_us_64();
+
+        }
     }
 }

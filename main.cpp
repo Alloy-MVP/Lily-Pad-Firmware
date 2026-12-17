@@ -10,6 +10,9 @@
 // SCL_PIN = 0
 // SDA_PIN = 3
 
+uint8_t display_data[32];
+uint8_t data_index = 0;
+
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
     switch(message)
@@ -120,6 +123,42 @@ void PIO_I2C()
     pio_sm_set_enabled(pio, sm, true);
 }
 
+void PIO_data(uint16_t data)
+{
+    pio_sm_put_blocking(pio0, 0, data);
+}
+
+uint16_t PIO_data_prep(uint8_t data)
+{
+    return (data << 1) | (1u << 0);
+}
+
+uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data)
+{
+    uint8_t *DATA;
+
+    switch(message)
+    {
+        case U8X8_MSG_BYTE_SEND:
+            DATA = (uint8_t *)data;
+            
+            while(number > 0)
+            {
+                display_data[data_index++] = *DATA;
+                DATA++;
+                number--;
+            }
+            break;
+        
+        case U8X8_MSG_BYTE_START_TRANSFER:
+            data_index = 0;
+            break;
+        
+        case U8X8_MSG_BYTE_END_TRANSFER:
+            break;    
+    }
+    return 1;
+}
 
 
 int main()
@@ -134,4 +173,19 @@ int main()
     u8g2_SetDrawColor(&display, 1);
     u8g2_DrawBox(&display, 0, 0, 128, 32);
     u8g2_SendBuffer(&display);
+
+    uint64_t frames = 0;
+    uint64_t last_time = time_us_64();
+
+    while (true)
+    {
+        u8g2_SendBuffer(&display);
+        frames++;
+        if (time_us_64() - last_time >= 1000000)
+        {
+            printf("FPS: %llu\n", frames);
+            frames = 0;
+            last_time = time_us_64();
+        }
+    }
 }

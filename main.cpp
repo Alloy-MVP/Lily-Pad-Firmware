@@ -15,6 +15,10 @@ int FPS = 0;
 char fps_text[20];
 const char* text;
 
+const uint COLUMNS[3] = {29, 6, 7};
+const uint ROWS[3] = {26, 27, 28};
+
+
 uint8_t display_data[32];
 uint8_t data_index = 0;
 
@@ -229,6 +233,36 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
 }
 
 
+void PINS_SETUP()
+{
+    for (int i = 0; i < 3; i++)
+    {
+        gpio_init(COLUMNS[i]);
+        gpio_set_dir(COLUMNS[i], GPIO_IN);
+        gpio_pull_up(COLUMNS[i]);
+    }
+
+    for (int i = 0; i < 3; i++)
+    {
+        gpio_init(ROWS[i]);
+        gpio_set_dir(ROWS[i], GPIO_OUT);
+        gpio_put(ROWS[i], 1);
+    }
+}
+
+bool KEY_PRESSED(int column, int row)
+{
+    gpio_put(ROWS[row], 0);
+
+    bool pressed = !gpio_get(COLUMNS[column]);
+
+    gpio_put(ROWS[row], 1);
+    return pressed;
+}
+
+
+
+
 void MAIN_MENU()
 {
     ;
@@ -271,6 +305,7 @@ int main()
 {
     stdio_init_all();
     PIO_I2C();
+    PINS_SETUP();
     u8g2_t display;
 
     u8g2_Setup_ssd1306_i2c_128x32_univision_f(&display, U8G2_R0, u8g2_to_PIO, u8g2_to_display);
@@ -288,6 +323,11 @@ int main()
     while (true)
     {
         mode_change();
+
+        if (KEY_PRESSED(1, 1))
+        {
+            text = "UP";
+        }
 
         snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
         u8g2_ClearBuffer(&display);

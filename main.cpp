@@ -10,8 +10,22 @@
 // SCL_PIN = 0
 // SDA_PIN = 3
 
+int Display_FPS = 0;
+int FPS = 0;
+char fps_text[20];
+const char* text;
+
 uint8_t display_data[32];
 uint8_t data_index = 0;
+
+enum MODES
+{
+    main_menu,
+    loadouts,
+    gd
+};
+MODES mode = main_menu;
+
 
 enum
 {
@@ -215,9 +229,42 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
 }
 
 
-int Display_FPS = 0;
-int FPS = 0;
-char text[20];
+void MAIN_MENU()
+{
+    ;
+}
+
+void LOADOUTS()
+{
+    ;
+}
+
+void GD()
+{
+    ;
+}
+
+void mode_change()
+{
+    if (mode == main_menu)
+    {
+        text = "Main Menu";
+        MAIN_MENU();
+    }
+    
+    else if (mode == loadouts)
+    {
+        text = "Loadouts";
+        LOADOUTS();
+    }
+
+    else if (mode == gd)
+    {
+        text = "GD";
+        GD();
+    }
+}
+
 
 
 int main()
@@ -240,9 +287,12 @@ int main()
 
     while (true)
     {
-        snprintf(text, sizeof(text), "%d", Display_FPS);
+        mode_change();
+
+        snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
         u8g2_ClearBuffer(&display);
-        u8g2_DrawStr(&display, 100, 16, text);
+        u8g2_DrawStr(&display, 100, 16, fps_text);
+        u8g2_DrawStr(&display, 20, 16, text);
         u8g2_SendBuffer(&display);
         FPS++;
 

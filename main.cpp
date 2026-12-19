@@ -295,7 +295,7 @@ uint8_t const desc_configuration[] =
 {
   TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
 
-  TUD_HID_DESCRIPTOR(ITF_NUM_HID, 0, HID_ITF_PROTOCOL_NONE, sizeof(desc_hid_report), EPNUM_HID, CFG_TUD_HID_EP_BUFSIZE, 5)
+  TUD_HID_DESCRIPTOR(ITF_NUM_HID, 0, HID_ITF_PROTOCOL_KEYBOARD, sizeof(desc_hid_report), EPNUM_HID, CFG_TUD_HID_EP_BUFSIZE, 5)
 };
 
 uint8_t const * tud_descriptor_configuration_cb(uint8_t index)
@@ -385,6 +385,12 @@ void mode_change()
 int main()
 {
     stdio_init_all();
+    board_init();
+    const tusb_rhport_init_t rh_init = {
+    .role = TUSB_ROLE_DEVICE,
+    .speed = TUD_OPT_HIGH_SPEED ? TUSB_SPEED_HIGH : TUSB_SPEED_FULL
+    };
+    tud_rhport_init(BOARD_TUD_RHPORT, &rh_init);
     PIO_I2C();
     PINS_SETUP();
     u8g2_t display;
@@ -403,6 +409,7 @@ int main()
 
     while (true)
     {
+        tud_task();
         mode_change();
 
         if (KEY_PRESSED(1, 1))

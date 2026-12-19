@@ -29,6 +29,17 @@ const char* text;
 const uint COLUMNS[3] = {29, 6, 7};
 const uint ROWS[3] = {26, 27, 28};
 
+const uint8_t KEYMAP[3][3] =
+{
+    {HID_KEY_5, HID_KEY_1, 0},
+    {HID_KEY_6, HID_KEY_2, 0},
+    {HID_KEY_7, HID_KEY_3, HID_KEY_4}
+};
+
+uint8_t key_codes[6] = {0};
+uint8_t previous_key_codes[6] = {0};
+int keys_in_report = 0;
+
 
 uint8_t display_data[32];
 uint8_t data_index = 0;
@@ -331,17 +342,45 @@ void PINS_SETUP()
     }
 }
 
-bool KEY_PRESSED(int column, int row)
+void KEY_UPDATES()
 {
-    gpio_put(ROWS[row], 0);
+    for (int i = 0; i < 6; i++)
+    {
+        key_codes[i] = 0;
+    }
 
-    bool pressed = !gpio_get(COLUMNS[column]);
+    keys_in_report = 0;
 
-    gpio_put(ROWS[row], 1);
-    return pressed;
+    for (int row = 0; row < 3; ++row)
+    {
+        gpio_put(ROWS[row], 0);
+        sleep_us(20);
+
+        for (int column = 0; column < 3; ++column)
+        {
+            if (!gpio_get(COLUMNS[column]))
+            {
+                if (keys_in_report < 6)
+                {
+                    key_codes[keys_in_report++] = KEYMAP[row][column];
+                }
+            }
+        }
+        gpio_put(ROWS[row], 1);
+    }
 }
 
-
+bool KEYS_CHANGED()
+{
+    for (int i = 0; i < 6; i++)
+    {
+        if (key_codes[i] != previous_key_codes[i])
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 
 void MAIN_MENU()
@@ -388,7 +427,7 @@ int main()
     board_init();
     const tusb_rhport_init_t rh_init = {
     .role = TUSB_ROLE_DEVICE,
-    .speed = TUD_OPT_HIGH_SPEED ? TUSB_SPEED_HIGH : TUSB_SPEED_FULL
+    .speed = TUSB_SPEED_FULL
     };
     tud_rhport_init(BOARD_TUD_RHPORT, &rh_init);
     PIO_I2C();
@@ -410,12 +449,14 @@ int main()
     while (true)
     {
         tud_task();
-        mode_change();
-
-        if (KEY_PRESSED(1, 1))
+        KEY_UPDATES();
+        if (tud_hid_ready())
         {
-            text = "UP";
+            tud_hid_keyboard_report(0, 0, key_codes);
         }
+
+
+        mode_change();
 
         snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
         u8g2_ClearBuffer(&display);

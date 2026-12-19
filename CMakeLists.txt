@@ -50,7 +50,7 @@ pico_generate_pio_header(c_firmware ${CMAKE_CURRENT_LIST_DIR}/blink.pio)
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(c_firmware 0)
-pico_enable_stdio_usb(c_firmware 1)
+pico_enable_stdio_usb(c_firmware 0)
 
 # Add the standard library to the build
 target_link_libraries(c_firmware
@@ -67,6 +67,8 @@ target_link_libraries(c_firmware
         hardware_dma
         hardware_pio
         hardware_timer
+        tinyusb_device
+        tinyusb_board
         )
 
 pico_add_extra_outputs(c_firmware)

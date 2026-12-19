@@ -6,9 +6,20 @@
 # include "hardware/pio.h"
 # include "blink.pio.h"
 # include "hardware/clocks.h"
+# include "tusb.h"
+# include "bsp/board_api.h"
 
 // SCL_PIN = 0
 // SDA_PIN = 3
+
+// A = (1, 0) (left)
+// B = (1, 1) (up)
+// C = (1, 2) (down)
+// D = (2, 2) (right)
+// E = (0, 0) (escape)
+// F = (0, 1) (delete)
+// G = (0, 2) (enter)
+
 
 int Display_FPS = 0;
 int FPS = 0;
@@ -38,6 +49,7 @@ enum
     I2C_SC1_SD0,
     I2C_SC1_SD1
 };
+
 
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
@@ -231,6 +243,75 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
     }
     return 1;
 }
+
+
+
+tusb_desc_device_t const desc_device =
+{
+    .bLength            = sizeof(tusb_desc_device_t),
+    .bDescriptorType    = TUSB_DESC_DEVICE,
+    .bcdUSB             = 0x0200,
+    .bDeviceClass       = 0x00,
+    .bDeviceSubClass    = 0x00,
+    .bDeviceProtocol    = 0x00,
+    .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
+
+    .idVendor           = 0xCafe,
+    .idProduct          = 0x4001,
+    .bcdDevice          = 0x0100,
+
+    .iManufacturer      = 0x01,
+    .iProduct           = 0x02,
+    .iSerialNumber      = 0x03,
+
+    .bNumConfigurations = 0x01
+};
+
+uint8_t const * tud_descriptor_device_cb(void)
+{
+  return (uint8_t const *) &desc_device;
+}
+
+uint8_t const desc_hid_report[] =
+{
+    TUD_HID_REPORT_DESC_KEYBOARD()
+};
+
+uint8_t const* tud_hid_descriptor_report_cb(uint8_t instance)
+{
+    (void) instance;
+    return desc_hid_report;
+}
+
+enum
+{
+  ITF_NUM_HID,
+  ITF_NUM_TOTAL
+};
+#define  CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_HID_DESC_LEN)
+#define EPNUM_HID   0x81
+
+uint8_t const desc_configuration[] =
+{
+  TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
+
+  TUD_HID_DESCRIPTOR(ITF_NUM_HID, 0, HID_ITF_PROTOCOL_NONE, sizeof(desc_hid_report), EPNUM_HID, CFG_TUD_HID_EP_BUFSIZE, 5)
+};
+
+uint8_t const * tud_descriptor_configuration_cb(uint8_t index)
+{
+  (void) index;
+
+  return desc_configuration;
+}
+
+
+
+
+
+
+
+
 
 
 void PINS_SETUP()

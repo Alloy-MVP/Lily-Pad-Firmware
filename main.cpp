@@ -8,6 +8,7 @@
 # include "hardware/clocks.h"
 # include "tusb.h"
 # include "bsp/board_api.h"
+# include <cstring>
 
 // SCL_PIN = 0
 // SDA_PIN = 3
@@ -40,6 +41,14 @@ uint8_t key_codes[6] = {0};
 uint8_t previous_key_codes[6] = {0};
 int keys_in_report = 0;
 
+char const *string_desc_arr[] =
+{
+    (const char[]){0x09, 0x04},
+    "Alloy",
+    "Lily Pad",
+    "123456",
+};
+static uint16_t _desc_str[32];
 
 uint8_t display_data[32];
 uint8_t data_index = 0;
@@ -316,7 +325,55 @@ uint8_t const * tud_descriptor_configuration_cb(uint8_t index)
   return desc_configuration;
 }
 
+uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid)
+{
+    (void)langid;
 
+    uint8_t chr_count;
+
+    if (index == 0)
+    {
+        memcpy(&_desc_str[1], string_desc_arr[0], 2);
+        chr_count = 1;
+    }
+    else
+    {
+        if (!(index < sizeof(string_desc_arr) / sizeof(string_desc_arr[0])))
+            return NULL;
+
+        const char *str = string_desc_arr[index];
+
+        chr_count = strlen(str);
+        if (chr_count > 31)
+            chr_count = 31;
+
+        for (uint8_t i = 0; i < chr_count; i++)
+        {
+            _desc_str[1 + i] = str[i];
+        }
+    }
+
+    _desc_str[0] = (TUSB_DESC_STRING << 8) | (2 * chr_count + 2);
+
+    return _desc_str;
+}
+
+uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type, uint8_t* buffer, uint16_t reqlen) {
+    (void)instance;
+    (void)report_id;
+    (void)report_type;
+    (void)buffer;
+    (void)reqlen;
+    return 0;
+}
+
+void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type, uint8_t const* buffer, uint16_t bufsize) {
+    (void)instance;
+    (void)report_id;
+    (void)report_type;
+    (void)buffer;
+    (void)bufsize;
+}
 
 
 
@@ -381,6 +438,7 @@ bool KEYS_CHANGED()
     }
     return false;
 }
+
 
 
 void MAIN_MENU()
@@ -450,9 +508,14 @@ int main()
     {
         tud_task();
         KEY_UPDATES();
-        if (tud_hid_ready())
+        if (tud_hid_ready() && KEYS_CHANGED())
         {
             tud_hid_keyboard_report(0, 0, key_codes);
+
+            for (int i = 0; i < 6; i++)
+            { 
+                previous_key_codes[i] = key_codes[i];
+            }
         }
 
 

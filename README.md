@@ -3,8 +3,6 @@
 ## INFO
 This repo is seperate from the main one to make it easier for Terra reviewers to see the new firmware, as a result the old QMK firmware is still available on the main [Lily Pad](https://github.com/Alloy-MVP/Lily-pad) repo which has all of the CAD and files for production.
 
-## Features
-
 ### Week 1:
 - Main menu with 6 different options (5 loadouts and 1 to load the game).
 - Mini on screen UI of the keys, responsive and flash when pressed
@@ -26,7 +24,21 @@ This repo is seperate from the main one to make it easier for Terra reviewers to
 - Time warp has increments of (Normal (0), 0.25, 0.5, 1.0) where each number is the amount of seconds between each frame, so at normal its 20fps, at 0.25 timwarp its 4fps, at 0.5 its 2fps, and at 1.0 its 1fps.
 - The "False" text below is a bool that changes to true when the player dies, its helpful because I can't get the serial monitor working in vscode so its quite hard to tell if the game froze or the player just died.
 
-# Screenshots of the development over time (from start to now):
+### Week 2:
+(Firstly week 1's circuitpython firmware is available on the releases page)
+- 4 Different keymaps:
+  - 1: default
+  - 2: wasd
+  - 3: arrow keys
+  - 4: f1,f2,f3,f5
+- Keyboard support via USB (behaves like a keyboard when plugged into a PC)
+  
+*Debug features:*
+- FPS Counter (not hooked up because of the load out boxes, but visible in devlogs)
+
+Basically the max fps I could get on that circuitpython firmware was 20fps and looked horrible. So I decided to switch to custom c++ firmware this week as its much more customizable and more lightweight. The tools I used are: u8g2 for graphics, PIO for hardware for i2c, Pico SDK, and TinyUSB for sending keys over USB as a keyboard. Unfortunately getting all of these working together and joined by c++ was very hard and took around 9 hours of development. However when nothing is displayed on the screen the OLED can reach a peak of 73 fps, while with half of the pixels on it drops to around 60 fps but its still a massive improvement over the 20fps with circuitpython.
+
+# Screenshots of the development over time (week 1):
 <img width="1095" height="361" alt="IMG_20261210_104415" src="https://github.com/user-attachments/assets/5b56f9b3-3f4b-49a9-97e6-3f2b5d5603b8" />
 <img width="1383" height="508" alt="IMG_20261210_141230" src="https://github.com/user-attachments/assets/98b94246-5500-48fd-afea-012e35f9ee3d" />
 <img width="748" height="452" alt="IMG_20261210_154045" src="https://github.com/user-attachments/assets/f422cc43-9c6d-487c-9d86-1b2e51cb28f4" />

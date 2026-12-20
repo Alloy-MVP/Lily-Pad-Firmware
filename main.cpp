@@ -25,7 +25,7 @@
 int Display_FPS = 0;
 int FPS = 0;
 char fps_text[20];
-const char* text;
+char text[20];
 int loadout = 0;
 
 const uint COLUMNS[3] = {29, 6, 7};
@@ -471,15 +471,19 @@ void LOADOUTS()
     {
         case 0:
             KEYMAP = KEYMAP_DEFAULT;
+            break;
 
         case 1:
             KEYMAP = LOADOUT_1;
+            break;
         
         case 2:
             KEYMAP = LOADOUT_2;
+            break;
         
         case 3:
             KEYMAP = LOADOUT_3;
+            break;
     }
 }
 
@@ -490,26 +494,37 @@ void GD()
 
 void mode_change()
 {
-    if (mode == main_menu)
-    {
-        text = "Main Menu";
-        MAIN_MENU();
-    }
+    // if (mode == main_menu)
+    // {
+    //     text = "Main Menu";
+    //     MAIN_MENU();
+    // }
     
-    else if (mode == loadouts)
-    {
-        text = "Loadouts";
-        LOADOUTS();
-    }
+    // else if (mode == loadouts)
+    // {
+    //     text = "Loadouts";
+    //     LOADOUTS();
+    // }
 
-    else if (mode == gd)
-    {
-        text = "GD";
-        GD();
-    }
+    // else if (mode == gd)
+    // {
+    //     text = "GD";
+    //     GD();
+    // }
+
+    snprintf(text, sizeof(text), "%d", loadout);
 }
 
 
+const int Boxes[6][4] =
+{
+    {2, 2, 36, 12},
+    {42, 2, 36, 12},
+    {82, 2, 36, 12},
+    {2, 18, 36, 12},
+    {42, 18, 36, 12},
+    {82, 18, 36, 12}
+};
 
 int main()
 {
@@ -550,13 +565,22 @@ int main()
             }
         }
 
-
         mode_change();
+        LOADOUTS();
 
         snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
         u8g2_ClearBuffer(&display);
-        u8g2_DrawStr(&display, 100, 16, fps_text);
-        u8g2_DrawStr(&display, 20, 16, text);
+        // u8g2_DrawStr(&display, 100, 16, fps_text);
+        // u8g2_DrawStr(&display, 10, 16, "Loadout: ");
+        // u8g2_DrawStr(&display, 60, 16, text);
+        for (int i = 0; i < 6; i++)
+        {
+            int x = Boxes[i][0];
+            int y = Boxes[i][1];
+            int width = Boxes[i][2];
+            int height = Boxes[i][3];
+            u8g2_DrawBox(&display, x, y, width, height);
+        }
         u8g2_SendBuffer(&display);
         FPS++;
 

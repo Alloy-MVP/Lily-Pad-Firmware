@@ -26,16 +26,42 @@ int Display_FPS = 0;
 int FPS = 0;
 char fps_text[20];
 const char* text;
+int loadout = 0;
 
 const uint COLUMNS[3] = {29, 6, 7};
 const uint ROWS[3] = {26, 27, 28};
 
-const uint8_t KEYMAP[3][3] =
+const uint8_t KEYMAP_DEFAULT[3][3] =
 {
-    {HID_KEY_5, HID_KEY_1, 0},
+    {HID_KEY_NONE, HID_KEY_1, 0},
     {HID_KEY_6, HID_KEY_2, 0},
     {HID_KEY_7, HID_KEY_3, HID_KEY_4}
 };
+
+const uint8_t LOADOUT_1[3][3] =
+{
+    {HID_KEY_NONE, HID_KEY_A, 0},
+    {HID_KEY_BACKSPACE, HID_KEY_W, 0},
+    {HID_KEY_ENTER, HID_KEY_S, HID_KEY_D} 
+};
+
+const uint8_t LOADOUT_2[3][3] =
+{
+    {HID_KEY_NONE, HID_KEY_ARROW_LEFT, 0},
+    {HID_KEY_BACKSPACE, HID_KEY_ARROW_UP, 0},
+    {HID_KEY_ENTER, HID_KEY_ARROW_DOWN, HID_KEY_ARROW_RIGHT} 
+};
+
+const uint8_t LOADOUT_3[3][3] =
+{
+    {HID_KEY_NONE, HID_KEY_F3, 0},
+    {HID_KEY_BACKSPACE, HID_KEY_F5, 0},
+    {HID_KEY_ENTER, HID_KEY_F1, HID_KEY_F2} 
+};
+
+
+
+const uint8_t (*KEYMAP)[3] = KEYMAP_DEFAULT;
 
 uint8_t key_codes[6] = {0};
 uint8_t previous_key_codes[6] = {0};
@@ -61,7 +87,6 @@ enum MODES
 };
 MODES mode = main_menu;
 
-
 enum
 {
     I2C_SC0_SD0 = 0,
@@ -69,7 +94,6 @@ enum
     I2C_SC1_SD0,
     I2C_SC1_SD1
 };
-
 
 uint8_t u8g2_to_display(u8x8_t *display, uint8_t message, uint8_t number, void *data)
 {
@@ -377,11 +401,6 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_
 
 
 
-
-
-
-
-
 void PINS_SETUP()
 {
     for (int i = 0; i < 3; i++)
@@ -448,7 +467,20 @@ void MAIN_MENU()
 
 void LOADOUTS()
 {
-    ;
+    switch(loadout)
+    {
+        case 0:
+            KEYMAP = KEYMAP_DEFAULT;
+
+        case 1:
+            KEYMAP = LOADOUT_1;
+        
+        case 2:
+            KEYMAP = LOADOUT_2;
+        
+        case 3:
+            KEYMAP = LOADOUT_3;
+    }
 }
 
 void GD()

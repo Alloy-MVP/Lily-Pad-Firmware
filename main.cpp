@@ -15,6 +15,24 @@ int FPS = 0;
 char fps_text[20];
 char text[20];
 int loadout = 0;
+int selected = 1;
+bool usb_keyboard_disabled = true;
+const char* mode_text = "Main Menu";
+
+uint8_t keys_pressed[3][3] =
+{
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 0}
+};
+
+uint8_t previous_keys_pressed[3][3] =
+{
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 0}
+};
+
 
 const uint COLUMNS[3] = {29, 6, 7};
 const uint ROWS[3] = {26, 27, 28};
@@ -429,10 +447,17 @@ void KEY_UPDATES()
         {
             if (!gpio_get(COLUMNS[column]))
             {
+                keys_pressed[row][column] = 1;
+
                 if (keys_in_report < 6)
                 {
                     key_codes[keys_in_report++] = KEYMAP[row][column];
                 }
+            }
+
+            else
+            {
+                keys_pressed[row][column] = 0;
             }
         }
         gpio_put(ROWS[row], 1);
@@ -450,6 +475,8 @@ bool KEYS_CHANGED()
     }
     return false;
 }
+
+
 
 
 
@@ -487,25 +514,25 @@ void GD()
 
 void mode_change()
 {
-    // if (mode == main_menu)
-    // {
-    //     text = "Main Menu";
-    //     MAIN_MENU();
-    // }
+    if (mode == main_menu)
+    {
+        MAIN_MENU();
+        mode_text = "Main Menu";
+    }
     
-    // else if (mode == loadouts)
-    // {
-    //     text = "Loadouts";
-    //     LOADOUTS();
-    // }
+    else if (mode == loadouts)
+    {
+        LOADOUTS();
+        mode_text = "Loadouts";
+    }
 
-    // else if (mode == gd)
-    // {
-    //     text = "GD";
-    //     GD();
-    // }
+    else if (mode == gd)
+    {
+        GD();
+        mode_text = "GD";
+    }
 
-    snprintf(text, sizeof(text), "%d", loadout);
+    // snprintf(text, sizeof(text), "%d", mode_text);
 }
 
 
@@ -548,7 +575,7 @@ int main()
     {
         tud_task();
         KEY_UPDATES();
-        if (tud_hid_ready() && KEYS_CHANGED())
+        if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled)
         {
             tud_hid_keyboard_report(0, 0, key_codes);
 
@@ -565,7 +592,7 @@ int main()
         u8g2_ClearBuffer(&display);
         // u8g2_DrawStr(&display, 100, 16, fps_text);
         // u8g2_DrawStr(&display, 10, 16, "Loadout: ");
-        // u8g2_DrawStr(&display, 60, 16, text);
+        u8g2_DrawStr(&display, 90, 25, mode_text);
         for (int i = 0; i < 5; i++)
         {
             int x = Boxes[i][0];

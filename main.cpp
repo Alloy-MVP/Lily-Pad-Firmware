@@ -10,18 +10,6 @@
 # include "bsp/board_api.h"
 # include <cstring>
 
-// SCL_PIN = 0
-// SDA_PIN = 3
-
-// A = (1, 0) (left)
-// B = (1, 1) (up)
-// C = (1, 2) (down)
-// D = (2, 2) (right)
-// E = (0, 0) (escape)
-// F = (0, 1) (delete)
-// G = (0, 2) (enter)
-
-
 int Display_FPS = 0;
 int FPS = 0;
 char fps_text[20];
@@ -87,6 +75,9 @@ enum MODES
 };
 MODES mode = main_menu;
 
+
+
+// PIO & U8g2
 enum
 {
     I2C_SC0_SD0 = 0,
@@ -290,6 +281,7 @@ uint8_t u8g2_to_PIO(u8x8_t *display, uint8_t message, uint8_t number, void *data
 
 
 
+// TinyUSB (usb support)
 tusb_desc_device_t const desc_device =
 {
     .bLength            = sizeof(tusb_desc_device_t),
@@ -401,6 +393,7 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_
 
 
 
+// Keys
 void PINS_SETUP()
 {
     for (int i = 0; i < 3; i++)
@@ -518,12 +511,12 @@ void mode_change()
 
 const int Boxes[6][4] =
 {
-    {2, 2, 36, 12},
-    {42, 2, 36, 12},
-    {82, 2, 36, 12},
-    {2, 18, 36, 12},
-    {42, 18, 36, 12},
-    {82, 18, 36, 12}
+    {3, 2, 38, 12},
+    {45, 2, 38, 12},
+    {87, 2, 38, 12},
+    {3, 18, 38, 12},
+    {45, 18, 38, 12},
+    {87, 18, 38, 12}
 };
 
 int main()
@@ -573,14 +566,15 @@ int main()
         // u8g2_DrawStr(&display, 100, 16, fps_text);
         // u8g2_DrawStr(&display, 10, 16, "Loadout: ");
         // u8g2_DrawStr(&display, 60, 16, text);
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 5; i++)
         {
             int x = Boxes[i][0];
             int y = Boxes[i][1];
             int width = Boxes[i][2];
             int height = Boxes[i][3];
-            u8g2_DrawBox(&display, x, y, width, height);
+            u8g2_DrawRFrame(&display, x, y, width, height, 2);
         }
+        u8g2_DrawRFrame(&display, 1, 0, 42, 16, 2);
         u8g2_SendBuffer(&display);
         FPS++;
 
@@ -589,7 +583,6 @@ int main()
             Display_FPS = FPS;
             FPS = 0;
             previous_time = time_us_64();
-
         }
     }
 }

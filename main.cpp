@@ -20,6 +20,7 @@ int loadout = 0;
 int selected = 0;
 bool usb_keyboard_disabled = true;
 const char* mode_text = "Main Menu";
+bool keys_released = true;
 
 
 uint8_t key_states[3][3] =
@@ -599,6 +600,33 @@ void KEYMAP_SWITCHER()
     }
 }
 
+bool KEYS_HELD()
+{
+    for (int row = 0; row < 3; ++row)
+    {
+        for (int column = 0; column < 3; ++column)
+        {
+            if (key_states[row][column] == 1)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void KEY_REPORT_CLEAR()
+{
+    for (int i = 0; i < 6; i++)
+    {
+        previous_key_codes[i] = 0;
+    }
+
+    if (tud_hid_ready())
+    {
+        tud_hid_keyboard_report(0, 0, previous_key_codes);
+    }
+}
 
 
 
@@ -689,9 +717,17 @@ void mode_change()
                 KEYMAP_SWITCHER();
 
                 if (loadout == 0)
+                {
                     mode = gd;
+                    keys_released = false;
+                    KEY_REPORT_CLEAR();
+                }
                 else
+                {
                     mode = loadouts;
+                    keys_released = false;
+                    KEY_REPORT_CLEAR();
+                }
             }
         }
     }
@@ -705,6 +741,8 @@ void mode_change()
             if (KEYS_PRESSED_ARRAY[i] == 5)
             {
                 mode = main_menu;
+                keys_released = false;
+                KEY_REPORT_CLEAR();
             }
         }
     }
@@ -718,6 +756,8 @@ void mode_change()
             if (KEYS_PRESSED_ARRAY[i] == 5)
             {
                 mode = main_menu;
+                keys_released = false;
+                KEY_REPORT_CLEAR();
             }
         }
     }
@@ -754,11 +794,17 @@ int main()
         tud_task();
 
         KEY_UPDATES();
+
+        if (!KEYS_HELD() && !keys_released)
+        {
+            keys_released = true;
+        }
+
         KEYS_PRESSED();
 
         mode_change();
 
-        if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled)
+        if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled && keys_released)
         {
             tud_hid_keyboard_report(0, 0, key_codes);
 

@@ -19,20 +19,21 @@ int selected = 1;
 bool usb_keyboard_disabled = true;
 const char* mode_text = "Main Menu";
 
-uint8_t keys_pressed[3][3] =
+uint8_t key_states[3][3] =
 {
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0}
 };
 
-uint8_t previous_keys_pressed[3][3] =
+uint8_t previous_key_states[3][3] =
 {
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0}
 };
 
+uint KEYS_PRESSED_ARRAY[7] = {};
 
 const uint COLUMNS[3] = {29, 6, 7};
 const uint ROWS[3] = {26, 27, 28};
@@ -447,7 +448,7 @@ void KEY_UPDATES()
         {
             if (!gpio_get(COLUMNS[column]))
             {
-                keys_pressed[row][column] = 1;
+                key_states[row][column] = 1;
 
                 if (keys_in_report < 6)
                 {
@@ -457,7 +458,7 @@ void KEY_UPDATES()
 
             else
             {
-                keys_pressed[row][column] = 0;
+                key_states[row][column] = 0;
             }
         }
         gpio_put(ROWS[row], 1);
@@ -476,7 +477,19 @@ bool KEYS_CHANGED()
     return false;
 }
 
-
+int KEYS_PRESSED()
+{
+    for (int row = 0; row < 3; ++row)
+    {
+        for (int column = 0; column < 3; ++column)
+        {
+            if (key_states[row][column] != previous_key_states[row][column] && key_states[row][column] == 1)
+            {
+                printf("key pressed");
+            }
+        }
+    }
+}
 
 
 

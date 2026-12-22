@@ -701,8 +701,11 @@ int main()
 
         snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
         u8g2_ClearBuffer(&display);
-        // u8g2_DrawStr(&display, 100, 16, fps_text);
-        // u8g2_DrawStr(&display, 10, 16, "Loadout: ");
+        u8g2_DrawStr(&display, 19, 10, "GD");
+        u8g2_DrawStr(&display, 48, 10, "Loadout1");
+        u8g2_DrawStr(&display, 90, 10, "Loadout2");
+        u8g2_DrawStr(&display, 6, 26, "Loadout3");
+        u8g2_DrawStr(&display, 48, 26, "Loadout4");
         u8g2_DrawStr(&display, 90, 27, mode_text);
         for (int i = 0; i < 5; i++)
         {

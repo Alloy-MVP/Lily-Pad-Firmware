@@ -15,9 +15,10 @@ int FPS = 0;
 char fps_text[20];
 char text[20];
 int loadout = 0;
-int selected = 1;
+int selected = 0;
 bool usb_keyboard_disabled = true;
 const char* mode_text = "Main Menu";
+
 
 uint8_t key_states[3][3] =
 {
@@ -596,19 +597,20 @@ void mode_change()
 
     for (int i = 0; i < 7; i++)
     {
-        if (KEYS_PRESSED_ARRAY[i] == 1)
+        if (KEYS_PRESSED_ARRAY[i] == 2)
         {
-            mode = main_menu;
-        }
-
-        else if (KEYS_PRESSED_ARRAY[i] == 2)
-        {
-            mode = loadouts;
+            if (selected >= 0 && selected <= 3)
+            {
+                selected++;
+            }
         }
 
         else if (KEYS_PRESSED_ARRAY[i] == 3)
         {
-            mode = gd;
+            if (selected >= 1 && selected <= 4)
+            {
+                selected--;
+            }
         }
     }
 }
@@ -623,6 +625,18 @@ const int Boxes[6][4] =
     {45, 18, 38, 12},
     {87, 18, 38, 12}
 };
+
+const int Boxes_select[6][4] =
+{
+    {1, 0, 42, 16},
+    {43, 0, 42, 16},
+    {85, 0, 42, 16},
+    {1, 16, 42, 16},
+    {43, 16, 42, 16},
+    {85, 16, 42, 16}
+};
+
+
 
 int main()
 {
@@ -682,7 +696,11 @@ int main()
             int height = Boxes[i][3];
             u8g2_DrawRFrame(&display, x, y, width, height, 2);
         }
-        u8g2_DrawRFrame(&display, 1, 0, 42, 16, 2);
+        int X = Boxes_select[selected][0];
+        int Y = Boxes_select[selected][1];
+        int WIDTH = Boxes_select[selected][2];
+        int HEIGHT = Boxes_select[selected][3];
+        u8g2_DrawRFrame(&display, X, Y, WIDTH, HEIGHT, 2);
         u8g2_SendBuffer(&display);
         FPS++;
 

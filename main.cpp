@@ -599,17 +599,33 @@ void mode_change()
     {
         if (KEYS_PRESSED_ARRAY[i] == 2)
         {
-            if (selected >= 0 && selected <= 3)
+            if (selected - 3 >= 0)
             {
-                selected++;
+                selected -= 3;
+            }
+        }
+
+        else if (KEYS_PRESSED_ARRAY[i] == 1)
+        {
+            if (selected - 1 >= 0)
+            {
+                selected -= 1;
             }
         }
 
         else if (KEYS_PRESSED_ARRAY[i] == 3)
         {
-            if (selected >= 1 && selected <= 4)
+            if (selected + 3 <= 5)
             {
-                selected--;
+                selected += 3;
+            }
+        }
+
+        else if (KEYS_PRESSED_ARRAY[i] == 4)
+        {
+            if (selected + 1 <= 5)
+            {
+                selected += 1;
             }
         }
     }
@@ -658,7 +674,7 @@ int main()
 
     u8g2_ClearBuffer(&display);
     u8g2_SetDrawColor(&display, 1);
-    u8g2_SetFont(&display, u8g2_font_6x12_tf);
+    u8g2_SetFont(&display, u8g2_font_4x6_tf);
     u8g2_SendBuffer(&display);
 
     uint64_t previous_time = time_us_64();
@@ -687,7 +703,7 @@ int main()
         u8g2_ClearBuffer(&display);
         // u8g2_DrawStr(&display, 100, 16, fps_text);
         // u8g2_DrawStr(&display, 10, 16, "Loadout: ");
-        u8g2_DrawStr(&display, 90, 25, mode_text);
+        u8g2_DrawStr(&display, 90, 27, mode_text);
         for (int i = 0; i < 5; i++)
         {
             int x = Boxes[i][0];

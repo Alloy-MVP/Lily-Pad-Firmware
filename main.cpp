@@ -10,6 +10,8 @@
 # include "bsp/board_api.h"
 # include <cstring>
 
+u8g2_t display;
+
 int Display_FPS = 0;
 int FPS = 0;
 char fps_text[20];
@@ -36,13 +38,33 @@ uint8_t previous_key_states[3][3] =
 
 uint KEYS_PRESSED_ARRAY[7] = {};
 
+const int Boxes[6][4] =
+{
+    {3, 2, 38, 12},
+    {45, 2, 38, 12},
+    {87, 2, 38, 12},
+    {3, 18, 38, 12},
+    {45, 18, 38, 12},
+    {87, 18, 38, 12}
+};
+
+const int Boxes_select[6][4] =
+{
+    {1, 0, 42, 16},
+    {43, 0, 42, 16},
+    {85, 0, 42, 16},
+    {1, 16, 42, 16},
+    {43, 16, 42, 16},
+    {85, 16, 42, 16}
+};
+
 const uint COLUMNS[3] = {29, 6, 7};
 const uint ROWS[3] = {26, 27, 28};
 
-const uint8_t KEYMAP_DEFAULT[3][3] =
+const uint8_t KEYMAP_GD[3][3] =
 {
-    {HID_KEY_NONE, HID_KEY_1, 0},
-    {HID_KEY_6, HID_KEY_2, 0},
+    {HID_KEY_NONE, HID_KEY_R, 0},
+    {HID_KEY_6, HID_KEY_W, 0},
     {HID_KEY_7, HID_KEY_3, HID_KEY_4}
 };
 
@@ -67,9 +89,16 @@ const uint8_t LOADOUT_3[3][3] =
     {HID_KEY_ENTER, HID_KEY_F1, HID_KEY_F2} 
 };
 
+const uint8_t LOADOUT_4[3][3] =
+{
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE} 
+};
 
 
-const uint8_t (*KEYMAP)[3] = KEYMAP_DEFAULT;
+
+const uint8_t (*KEYMAP)[3] = KEYMAP_GD;
 
 uint8_t key_codes[6] = {0};
 uint8_t previous_key_codes[6] = {0};
@@ -539,118 +568,160 @@ void KEYS_PRESSED()
     }
 }
 
-
-
-void MAIN_MENU()
-{
-    ;
-}
-
-void LOADOUTS()
+void KEYMAP_SWITCHER()
 {
     switch(loadout)
     {
         case 0:
-            KEYMAP = KEYMAP_DEFAULT;
+            KEYMAP = KEYMAP_GD;
+            mode_text = "GD";
             break;
 
         case 1:
             KEYMAP = LOADOUT_1;
+            mode_text = "Loadout 1";
             break;
         
         case 2:
             KEYMAP = LOADOUT_2;
+            mode_text = "Loadout 2";
             break;
         
         case 3:
             KEYMAP = LOADOUT_3;
+            mode_text = "Loadout 3";
+            break;
+        
+        case 4:
+            KEYMAP = LOADOUT_4;
+            mode_text = "Loadout 4";
             break;
     }
 }
 
+
+
+
+void MAIN_MENU()
+{
+    snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
+    u8g2_ClearBuffer(&display);
+    u8g2_DrawStr(&display, 19, 10, "GD");
+    u8g2_DrawStr(&display, 48, 10, "Loadout1");
+    u8g2_DrawStr(&display, 90, 10, "Loadout2");
+    u8g2_DrawStr(&display, 6, 26, "Loadout3");
+    u8g2_DrawStr(&display, 48, 26, "Loadout4");
+    u8g2_DrawStr(&display, 90, 27, mode_text);
+    for (int i = 0; i < 5; i++)
+    {
+        int x = Boxes[i][0];
+        int y = Boxes[i][1];
+        int width = Boxes[i][2];
+        int height = Boxes[i][3];
+        u8g2_DrawRFrame(&display, x, y, width, height, 2);
+    }
+    int X = Boxes_select[selected][0];
+    int Y = Boxes_select[selected][1];
+    int WIDTH = Boxes_select[selected][2];
+    int HEIGHT = Boxes_select[selected][3];
+    u8g2_DrawRFrame(&display, X, Y, WIDTH, HEIGHT, 2);
+    u8g2_SendBuffer(&display);
+}
+
+void LOADOUTS()
+{
+    u8g2_ClearBuffer(&display);
+    u8g2_DrawStr(&display, 90, 27, mode_text);
+    u8g2_SendBuffer(&display);
+}
+
 void GD()
 {
-    ;
+    u8g2_ClearBuffer(&display);
+    u8g2_DrawStr(&display, 90, 27, "GD!!!");
+    u8g2_SendBuffer(&display);
 }
 
 void mode_change()
 {
     if (mode == main_menu)
     {
-        MAIN_MENU();
         mode_text = "Main Menu";
+        usb_keyboard_disabled = true;
+
+        for (int i = 0; i < 7; i++)
+        {
+            if (KEYS_PRESSED_ARRAY[i] == 2)
+            {
+                if (selected - 3 >= 0)
+                {
+                    selected -= 3;
+                }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 1)
+            {
+                if (selected - 1 >= 0)
+                {
+                    selected -= 1;
+                }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 3)
+            {
+                if (selected + 3 <= 5)
+                {
+                    selected += 3;
+                }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 4)
+            {
+                if (selected + 1 <= 5)
+                {
+                    selected += 1;
+                }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 7)
+            {
+                loadout = selected;
+                KEYMAP_SWITCHER();
+
+                if (loadout == 0)
+                    mode = gd;
+                else
+                    mode = loadouts;
+            }
+        }
     }
-    
+
     else if (mode == loadouts)
     {
-        LOADOUTS();
-        mode_text = "Loadouts";
+        usb_keyboard_disabled = false;
+
+        for (int i = 0; i < 7; i++)
+        {
+            if (KEYS_PRESSED_ARRAY[i] == 5)
+            {
+                mode = main_menu;
+            }
+        }
     }
 
     else if (mode == gd)
     {
-        GD();
-        mode_text = "GD";
-    }
+        usb_keyboard_disabled = true;
 
-    // snprintf(text, sizeof(text), "%d", mode_text);
-
-    for (int i = 0; i < 7; i++)
-    {
-        if (KEYS_PRESSED_ARRAY[i] == 2)
+        for (int i = 0; i < 7; i++)
         {
-            if (selected - 3 >= 0)
+            if (KEYS_PRESSED_ARRAY[i] == 5)
             {
-                selected -= 3;
-            }
-        }
-
-        else if (KEYS_PRESSED_ARRAY[i] == 1)
-        {
-            if (selected - 1 >= 0)
-            {
-                selected -= 1;
-            }
-        }
-
-        else if (KEYS_PRESSED_ARRAY[i] == 3)
-        {
-            if (selected + 3 <= 5)
-            {
-                selected += 3;
-            }
-        }
-
-        else if (KEYS_PRESSED_ARRAY[i] == 4)
-        {
-            if (selected + 1 <= 5)
-            {
-                selected += 1;
+                mode = main_menu;
             }
         }
     }
 }
-
-
-const int Boxes[6][4] =
-{
-    {3, 2, 38, 12},
-    {45, 2, 38, 12},
-    {87, 2, 38, 12},
-    {3, 18, 38, 12},
-    {45, 18, 38, 12},
-    {87, 18, 38, 12}
-};
-
-const int Boxes_select[6][4] =
-{
-    {1, 0, 42, 16},
-    {43, 0, 42, 16},
-    {85, 0, 42, 16},
-    {1, 16, 42, 16},
-    {43, 16, 42, 16},
-    {85, 16, 42, 16}
-};
 
 
 
@@ -665,7 +736,6 @@ int main()
     tud_rhport_init(BOARD_TUD_RHPORT, &rh_init);
     PIO_I2C();
     PINS_SETUP();
-    u8g2_t display;
 
     u8g2_Setup_ssd1306_i2c_128x32_univision_f(&display, U8G2_R0, u8g2_to_PIO, u8g2_to_display);
 
@@ -686,6 +756,8 @@ int main()
         KEY_UPDATES();
         KEYS_PRESSED();
 
+        mode_change();
+
         if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled)
         {
             tud_hid_keyboard_report(0, 0, key_codes);
@@ -696,31 +768,22 @@ int main()
             }
         }
 
-        mode_change();
-        LOADOUTS();
 
-        snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
-        u8g2_ClearBuffer(&display);
-        u8g2_DrawStr(&display, 19, 10, "GD");
-        u8g2_DrawStr(&display, 48, 10, "Loadout1");
-        u8g2_DrawStr(&display, 90, 10, "Loadout2");
-        u8g2_DrawStr(&display, 6, 26, "Loadout3");
-        u8g2_DrawStr(&display, 48, 26, "Loadout4");
-        u8g2_DrawStr(&display, 90, 27, mode_text);
-        for (int i = 0; i < 5; i++)
+        if (mode == main_menu)
         {
-            int x = Boxes[i][0];
-            int y = Boxes[i][1];
-            int width = Boxes[i][2];
-            int height = Boxes[i][3];
-            u8g2_DrawRFrame(&display, x, y, width, height, 2);
+            MAIN_MENU();
         }
-        int X = Boxes_select[selected][0];
-        int Y = Boxes_select[selected][1];
-        int WIDTH = Boxes_select[selected][2];
-        int HEIGHT = Boxes_select[selected][3];
-        u8g2_DrawRFrame(&display, X, Y, WIDTH, HEIGHT, 2);
-        u8g2_SendBuffer(&display);
+
+        else if (mode == loadouts)
+        {
+            LOADOUTS();
+        }
+
+        else if (mode == gd)
+        {
+            GD();
+        }
+
         FPS++;
 
         if (time_us_64() - previous_time >= 1000000)

@@ -477,16 +477,63 @@ bool KEYS_CHANGED()
     return false;
 }
 
-int KEYS_PRESSED()
+void KEYS_PRESSED()
 {
+    for (int i = 0; i < 7; i++)
+    {
+        KEYS_PRESSED_ARRAY[i] = 0;
+    }
+
     for (int row = 0; row < 3; ++row)
     {
         for (int column = 0; column < 3; ++column)
         {
             if (key_states[row][column] != previous_key_states[row][column] && key_states[row][column] == 1)
             {
-                printf("key pressed");
+                if (row == 0 && column == 0)
+                {
+                    KEYS_PRESSED_ARRAY[0] = 5;
+                }
+
+                else if(row == 0 && column == 1)
+                {
+                    KEYS_PRESSED_ARRAY[1] = 1;
+                }
+
+                else if(row == 1 && column == 0)
+                {
+                    KEYS_PRESSED_ARRAY[2] = 6;
+                }
+
+                else if(row == 1 && column == 1)
+                {
+                    KEYS_PRESSED_ARRAY[3] = 2;
+                }
+
+                else if(row == 2 && column == 0)
+                {
+                    KEYS_PRESSED_ARRAY[4] = 7;
+                }
+
+                else if(row == 2 && column == 1)
+                {
+                    KEYS_PRESSED_ARRAY[5] = 3;
+                }
+
+                else if(row == 2 && column == 2)
+                {
+                    KEYS_PRESSED_ARRAY[6] = 4;
+                }
+
             }
+        }
+    }
+
+    for (int row = 0; row < 3; ++row)
+    {
+        for (int column = 0; column < 3; ++column)
+        {
+            previous_key_states[row][column] = key_states[row][column];
         }
     }
 }
@@ -546,6 +593,24 @@ void mode_change()
     }
 
     // snprintf(text, sizeof(text), "%d", mode_text);
+
+    for (int i = 0; i < 7; i++)
+    {
+        if (KEYS_PRESSED_ARRAY[i] == 1)
+        {
+            mode = main_menu;
+        }
+
+        else if (KEYS_PRESSED_ARRAY[i] == 2)
+        {
+            mode = loadouts;
+        }
+
+        else if (KEYS_PRESSED_ARRAY[i] == 3)
+        {
+            mode = gd;
+        }
+    }
 }
 
 
@@ -587,7 +652,10 @@ int main()
     while (true)
     {
         tud_task();
+
         KEY_UPDATES();
+        KEYS_PRESSED();
+
         if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled)
         {
             tud_hid_keyboard_report(0, 0, key_codes);

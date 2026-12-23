@@ -659,7 +659,8 @@ void MAIN_MENU()
 void LOADOUTS()
 {
     u8g2_ClearBuffer(&display);
-    u8g2_DrawStr(&display, 0, 6, mode_text);
+    u8g2_DrawStr(&display, 73, 6, mode_text);
+    u8g2_DrawVLine(&display, 70, 0, 32);
 
     u8g2_DrawRFrame(&display, 73, 22, 10, 10, 2);
     u8g2_DrawRFrame(&display, 84, 11, 10, 10, 2);
@@ -692,6 +693,21 @@ void LOADOUTS()
 
         u8g2_DrawStr(&display, 100, 29, ">");
         u8g2_DrawHLine(&display, 96, 26, 6);        
+    }
+
+    else if(loadout == 3)
+    {
+        u8g2_DrawStr(&display, 76, 29, "T");
+        u8g2_DrawStr(&display, 86, 18, "F3");
+        u8g2_DrawStr(&display, 86, 29, "F2");
+        u8g2_DrawStr(&display, 98, 29, "A");
+        u8g2_DrawStr(&display, 120, 18, "G");
+        u8g2_DrawStr(&display, 120, 29, "B");
+        
+        u8g2_DrawStr(&display, 0, 6, "F3+T:Reload Packs");
+        u8g2_DrawStr(&display, 0, 13, "F3+A:Reload Chunk");
+        u8g2_DrawStr(&display, 0, 20, "F3+G:Chunk Border");
+        u8g2_DrawStr(&display, 0, 27, "F3+B:Hitboxes");
     }
 
     u8g2_SendBuffer(&display);

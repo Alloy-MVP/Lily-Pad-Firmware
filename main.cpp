@@ -680,10 +680,18 @@ void LOADOUTS()
     else if (loadout == 2)
     {
         u8g2_DrawStr(&display, 75, 29, "<");
-        u8g2_DrawHLine(&display, 77, 26, 5);
-        
-        u8g2_DrawStr(&display, 88, 18, "^");
-        u8g2_DrawVLine(&display, 89, 15, 5);
+        u8g2_DrawHLine(&display, 76, 26, 6);
+
+        u8g2_DrawLine(&display, 89, 13, 91, 15);
+        u8g2_DrawLine(&display, 89, 13, 87, 15);
+        u8g2_DrawVLine(&display, 89, 14, 6);
+
+        u8g2_DrawLine(&display, 89, 29, 91, 27);
+        u8g2_DrawLine(&display, 89, 29, 87, 27);
+        u8g2_DrawVLine(&display, 89, 23, 6);
+
+        u8g2_DrawStr(&display, 100, 29, ">");
+        u8g2_DrawHLine(&display, 96, 26, 6);        
     }
 
     u8g2_SendBuffer(&display);

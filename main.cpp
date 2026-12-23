@@ -659,7 +659,33 @@ void MAIN_MENU()
 void LOADOUTS()
 {
     u8g2_ClearBuffer(&display);
-    u8g2_DrawStr(&display, 90, 27, mode_text);
+    u8g2_DrawStr(&display, 0, 6, mode_text);
+
+    u8g2_DrawRFrame(&display, 73, 22, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 84, 11, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 84, 22, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 95, 22, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 117, 0, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 117, 11, 10, 10, 2);
+    u8g2_DrawRFrame(&display, 117, 22, 10, 10, 2);
+
+    if (loadout == 1)
+    {
+        u8g2_DrawStr(&display, 76, 29, "A");
+        u8g2_DrawStr(&display, 87, 18, "W");
+        u8g2_DrawStr(&display, 87, 29, "S");
+        u8g2_DrawStr(&display, 98, 29, "D");
+    }
+
+    else if (loadout == 2)
+    {
+        u8g2_DrawStr(&display, 75, 29, "<");
+        u8g2_DrawHLine(&display, 77, 26, 5);
+        
+        u8g2_DrawStr(&display, 88, 18, "^");
+        u8g2_DrawVLine(&display, 89, 15, 5);
+    }
+
     u8g2_SendBuffer(&display);
 }
 
@@ -697,7 +723,7 @@ void mode_change()
 
             else if (KEYS_PRESSED_ARRAY[i] == 3)
             {
-                if (selected + 3 <= 5)
+                if (selected + 3 <= 4)
                 {
                     selected += 3;
                 }
@@ -705,7 +731,7 @@ void mode_change()
 
             else if (KEYS_PRESSED_ARRAY[i] == 4)
             {
-                if (selected + 1 <= 5)
+                if (selected + 1 <= 4)
                 {
                     selected += 1;
                 }

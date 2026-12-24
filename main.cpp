@@ -753,6 +753,38 @@ void LOADOUTS()
         u8g2_DrawStr(&display, 0, 27, "F3+B:Hitboxes");
     }
 
+    u8g2_SetDrawColor(&display, 2);
+    if (key_states[0][1] == 1)
+    {
+        u8g2_DrawBox(&display, 74, 23, 8, 8);
+    }
+
+    else if (key_states[1][1] == 1)
+    {
+        u8g2_DrawBox(&display, 85, 12, 8, 8);
+    }
+
+    else if (key_states[2][1] == 1)
+    {
+        u8g2_DrawBox(&display, 85, 23, 8, 8);
+    }
+
+    else if (key_states[2][2] == 1)
+    {
+        u8g2_DrawBox(&display, 96, 23, 8, 8);
+    }
+
+    else if (key_states[1][0] == 1)
+    {
+        u8g2_DrawBox(&display, 118, 12, 8, 8);
+    }
+
+    else if (key_states[2][0] == 1)
+    {
+        u8g2_DrawBox(&display, 118, 23, 8, 8);
+    }
+    u8g2_SetDrawColor(&display, 1);
+
     u8g2_SendBuffer(&display);
 }
 

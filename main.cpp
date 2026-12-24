@@ -83,11 +83,11 @@ const uint8_t LOADOUT_2[3][3] =
     {HID_KEY_ENTER, HID_KEY_ARROW_DOWN, HID_KEY_ARROW_RIGHT} 
 };
 
-const uint8_t LOADOUT_3[3][3] =
+const uint8_t LOADOUT_3[3][3][2] =
 {
-    {HID_KEY_NONE, HID_KEY_F3, 0},
-    {HID_KEY_BACKSPACE, HID_KEY_F5, 0},
-    {HID_KEY_ENTER, HID_KEY_F1, HID_KEY_F2} 
+    {{HID_KEY_NONE,0}, {HID_KEY_F3,HID_KEY_T}, {0,0}},
+    {{HID_KEY_F3,HID_KEY_G}, {HID_KEY_F3,0}, {0,0}},
+    {{HID_KEY_F3,HID_KEY_B}, {HID_KEY_F2,0}, {HID_KEY_F3,HID_KEY_A}}
 };
 
 const uint8_t LOADOUT_4[3][3] =
@@ -106,6 +106,7 @@ const uint8_t LOADOUT_5[3][3] =
 
 
 const uint8_t (*KEYMAP)[3] = KEYMAP_GD;
+const uint8_t (*KEYMAP_MACROS)[3][2] = LOADOUT_3;
 
 uint8_t key_codes[6] = {0};
 uint8_t previous_key_codes[6] = {0};
@@ -489,7 +490,21 @@ void KEY_UPDATES()
 
                 if (keys_in_report < 6)
                 {
-                    key_codes[keys_in_report++] = KEYMAP[row][column];
+                    if (loadout == 3)
+                    {
+                        for (int i = 0; i < 2; i++)
+                        {
+                            if (KEYMAP_MACROS[row][column][i] != 0 && keys_in_report < 6)
+                            {
+                                key_codes[keys_in_report++] = KEYMAP_MACROS[row][column][i];
+                            }
+                        }
+                    }
+
+                    else
+                    {
+                        key_codes[keys_in_report++] = KEYMAP[row][column];
+                    }
                 }
             }
 
@@ -595,7 +610,7 @@ void KEYMAP_SWITCHER()
             break;
         
         case 3:
-            KEYMAP = LOADOUT_3;
+            KEYMAP_MACROS = LOADOUT_3;
             mode_text = "Loadout 3";
             break;
         

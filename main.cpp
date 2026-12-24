@@ -687,6 +687,16 @@ void LOADOUTS()
         u8g2_DrawStr(&display, 87, 18, "W");
         u8g2_DrawStr(&display, 87, 29, "S");
         u8g2_DrawStr(&display, 98, 29, "D");
+
+        u8g2_DrawHLine(&display, 120, 19, 3);
+        u8g2_DrawVLine(&display, 120, 16, 3);
+        u8g2_DrawVLine(&display, 122, 16, 3);
+        u8g2_DrawLine(&display, 121, 13, 123, 15);
+        u8g2_DrawLine(&display, 121, 13, 119, 15);
+
+        u8g2_DrawHLine(&display, 119, 28, 6);
+        u8g2_DrawPixel(&display, 119, 27);
+        u8g2_DrawPixel(&display, 124, 27);
     }
 
     else if (loadout == 2)

@@ -64,22 +64,22 @@ const uint ROWS[3] = {26, 27, 28};
 
 const uint8_t KEYMAP_GD[3][3] =
 {
-    {HID_KEY_NONE, HID_KEY_R, 0},
-    {HID_KEY_6, HID_KEY_W, 0},
-    {HID_KEY_7, HID_KEY_3, HID_KEY_4}
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE}
 };
 
 const uint8_t LOADOUT_1[3][3] =
 {
     {HID_KEY_NONE, HID_KEY_A, 0},
-    {HID_KEY_BACKSPACE, HID_KEY_W, 0},
-    {HID_KEY_ENTER, HID_KEY_S, HID_KEY_D} 
+    {HID_KEY_SHIFT_LEFT, HID_KEY_W, 0},
+    {HID_KEY_SPACE, HID_KEY_S, HID_KEY_D} 
 };
 
 const uint8_t LOADOUT_2[3][3] =
 {
     {HID_KEY_NONE, HID_KEY_ARROW_LEFT, 0},
-    {HID_KEY_BACKSPACE, HID_KEY_ARROW_UP, 0},
+    {HID_KEY_ESCAPE, HID_KEY_ARROW_UP, 0},
     {HID_KEY_ENTER, HID_KEY_ARROW_DOWN, HID_KEY_ARROW_RIGHT} 
 };
 
@@ -97,6 +97,12 @@ const uint8_t LOADOUT_4[3][3] =
     {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE} 
 };
 
+const uint8_t LOADOUT_5[3][3] =
+{
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, 0},
+    {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE} 
+};
 
 
 const uint8_t (*KEYMAP)[3] = KEYMAP_GD;
@@ -597,6 +603,11 @@ void KEYMAP_SWITCHER()
             KEYMAP = LOADOUT_4;
             mode_text = "Loadout 4";
             break;
+
+        case 5:
+            KEYMAP = LOADOUT_5;
+            mode_text = "Loadout 5";
+            break;
     }
 }
 
@@ -639,8 +650,8 @@ void MAIN_MENU()
     u8g2_DrawStr(&display, 90, 10, "Loadout2");
     u8g2_DrawStr(&display, 6, 26, "Loadout3");
     u8g2_DrawStr(&display, 48, 26, "Loadout4");
-    u8g2_DrawStr(&display, 90, 27, mode_text);
-    for (int i = 0; i < 5; i++)
+    u8g2_DrawStr(&display, 90, 26, "Loadout5");
+    for (int i = 0; i < 6; i++)
     {
         int x = Boxes[i][0];
         int y = Boxes[i][1];
@@ -692,7 +703,14 @@ void LOADOUTS()
         u8g2_DrawVLine(&display, 89, 23, 6);
 
         u8g2_DrawStr(&display, 100, 29, ">");
-        u8g2_DrawHLine(&display, 96, 26, 6);        
+        u8g2_DrawHLine(&display, 96, 26, 6);
+
+        u8g2_DrawLine(&display, 119, 13, 125, 19);
+        u8g2_DrawLine(&display, 125, 13, 119, 19);
+
+        u8g2_DrawStr(&display, 118, 30, "<");
+        u8g2_DrawHLine(&display, 119, 27, 6);
+        u8g2_DrawVLine(&display, 124, 24, 3);
     }
 
     else if(loadout == 3)
@@ -724,7 +742,6 @@ void mode_change()
 {
     if (mode == main_menu)
     {
-        mode_text = "Main Menu";
         usb_keyboard_disabled = true;
 
         for (int i = 0; i < 7; i++)
@@ -747,7 +764,7 @@ void mode_change()
 
             else if (KEYS_PRESSED_ARRAY[i] == 3)
             {
-                if (selected + 3 <= 4)
+                if (selected + 3 <= 5)
                 {
                     selected += 3;
                 }
@@ -755,7 +772,7 @@ void mode_change()
 
             else if (KEYS_PRESSED_ARRAY[i] == 4)
             {
-                if (selected + 1 <= 4)
+                if (selected + 1 <= 5)
                 {
                     selected += 1;
                 }

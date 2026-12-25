@@ -14,7 +14,7 @@ u8g2_t display;
 
 int Display_FPS = 0;
 int FPS = 0;
-int level = 1;
+int level = 0;
 int loadout = 0;
 int selected = 0;
 bool usb_keyboard_disabled = true;
@@ -103,16 +103,21 @@ const uint8_t LOADOUT_5[3][3] =
     {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE} 
 };
 
-int Level_Stats[2][3] =
+int Level_Stats[4][3] =
 {
+    {50, 0, 0},
     {10, 0, 0},
-    {50, 0, 0}
+    {20, 0, 0},
+    {30, 0, 0}
+
 };
 
-char Level_Names[2][20] =
+char Level_Names[4][20] =
 {
     "Testing",
-    "First Level"
+    "First Level",
+    "Second Level",
+    "Third Level"
 };
 
 
@@ -826,12 +831,13 @@ void GD()
 
 
     u8g2_SetDrawColor(&display, 0);
-    int leveltext_width = u8g2_GetStrWidth(&display, Level_Names[level-1]);
+    int leveltext_width = u8g2_GetStrWidth(&display, Level_Names[level]);
     int x_centered = (128 - leveltext_width) / 2;
-    u8g2_DrawStr(&display, x_centered, 10, Level_Names[level-1]);
+    u8g2_DrawStr(&display, x_centered, 10, Level_Names[level]);
     u8g2_SetDrawColor(&display, 1);
 
-    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level-1][0], true);
+    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level][0], true);
+    u8g2_DrawRBox(&display, 24, 25, (Level_Stats[level][0] * 80) / 100, 5, 2);
     u8g2_DrawRFrame(&display, 24, 25, 80, 5, 2);
 }
 
@@ -922,6 +928,22 @@ void mode_change()
                 mode = main_menu;
                 keys_released = false;
                 KEY_REPORT_CLEAR();
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 1)
+            {
+                if (level > 0)
+                {
+                    level--;
+                }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 4)
+            {
+                if (level < 3)
+                {
+                    level++;
+                }
             }
         }
     }

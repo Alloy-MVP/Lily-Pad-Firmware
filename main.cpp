@@ -672,10 +672,17 @@ void KEY_REPORT_CLEAR()
 
 
 
-void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered)
+void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered, bool percent)
 {
     char empty_sack[20];
-    snprintf(empty_sack, sizeof(empty_sack), "%d", number);
+    if (percent)
+    {
+        snprintf(empty_sack, sizeof(empty_sack), "%d%%", number);
+    }
+    else
+    {
+        snprintf(empty_sack, sizeof(empty_sack), "%d", number);
+    }
     int leveltext_width = u8g2_GetStrWidth(display, empty_sack);
     int x_centered = (128 - leveltext_width) / 2;
     int X;
@@ -836,7 +843,7 @@ void GD()
     u8g2_DrawStr(&display, x_centered, 10, Level_Names[level]);
     u8g2_SetDrawColor(&display, 1);
 
-    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level][0], true);
+    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level][0], true, true);
     u8g2_DrawRBox(&display, 24, 25, (Level_Stats[level][0] * 80) / 100, 5, 2);
     u8g2_DrawRFrame(&display, 24, 25, 80, 5, 2);
 }
@@ -1018,7 +1025,7 @@ int main()
             GD();
         }
         
-        u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false);
+        u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false, false);
         u8g2_SendBuffer(&display);
 
         FPS++;

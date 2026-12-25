@@ -14,8 +14,7 @@ u8g2_t display;
 
 int Display_FPS = 0;
 int FPS = 0;
-char fps_text[20];
-char text[20];
+int level = 1;
 int loadout = 0;
 int selected = 0;
 bool usb_keyboard_disabled = true;
@@ -102,6 +101,18 @@ const uint8_t LOADOUT_5[3][3] =
     {HID_KEY_NONE, HID_KEY_NONE, 0},
     {HID_KEY_NONE, HID_KEY_NONE, 0},
     {HID_KEY_NONE, HID_KEY_NONE, HID_KEY_NONE} 
+};
+
+int Level_Stats[2][3] =
+{
+    {10, 0, 0},
+    {50, 0, 0}
+};
+
+char Level_Names[2][20] =
+{
+    "Testing",
+    "First Level"
 };
 
 
@@ -656,10 +667,28 @@ void KEY_REPORT_CLEAR()
 
 
 
+void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered)
+{
+    char empty_sack[20];
+    snprintf(empty_sack, sizeof(empty_sack), "%d", number);
+    int leveltext_width = u8g2_GetStrWidth(display, empty_sack);
+    int x_centered = (128 - leveltext_width) / 2;
+    int X;
+    if (centered)
+    {
+        X = x_centered;
+    }
+    else
+    {
+        X = x;
+    }
+    u8g2_DrawStr(display, X, y, empty_sack);
+}
+
+
 void MAIN_MENU()
 {
-    snprintf(fps_text, sizeof(fps_text), "%d", Display_FPS);
-    u8g2_ClearBuffer(&display);
+    // u8g2_ClearBuffer(&display);
     u8g2_DrawStr(&display, 19, 10, "GD");
     u8g2_DrawStr(&display, 48, 10, "Loadout1");
     u8g2_DrawStr(&display, 90, 10, "Loadout2");
@@ -679,12 +708,12 @@ void MAIN_MENU()
     int WIDTH = Boxes_select[selected][2];
     int HEIGHT = Boxes_select[selected][3];
     u8g2_DrawRFrame(&display, X, Y, WIDTH, HEIGHT, 2);
-    u8g2_SendBuffer(&display);
+    // u8g2_SendBuffer(&display);
 }
 
 void LOADOUTS()
 {
-    u8g2_ClearBuffer(&display);
+    // u8g2_ClearBuffer(&display);
     u8g2_DrawStr(&display, 73, 6, mode_text);
     u8g2_DrawVLine(&display, 70, 0, 32);
 
@@ -785,14 +814,25 @@ void LOADOUTS()
     }
     u8g2_SetDrawColor(&display, 1);
 
-    u8g2_SendBuffer(&display);
+    // u8g2_SendBuffer(&display);
 }
 
 void GD()
 {
-    u8g2_ClearBuffer(&display);
-    u8g2_DrawStr(&display, 90, 27, "GD!!!");
-    u8g2_SendBuffer(&display);
+    u8g2_DrawTriangle(&display, 1, 16, 5, 12, 5, 20);
+    u8g2_DrawTriangle(&display, 126, 16, 122, 12, 122, 20);
+
+    u8g2_DrawRBox(&display, 24, 0, 80, 15, 4);
+
+
+    u8g2_SetDrawColor(&display, 0);
+    int leveltext_width = u8g2_GetStrWidth(&display, Level_Names[level-1]);
+    int x_centered = (128 - leveltext_width) / 2;
+    u8g2_DrawStr(&display, x_centered, 10, Level_Names[level-1]);
+    u8g2_SetDrawColor(&display, 1);
+
+    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level-1][0], true);
+    u8g2_DrawRFrame(&display, 24, 25, 80, 5, 2);
 }
 
 void mode_change()
@@ -917,6 +957,8 @@ int main()
     {
         tud_task();
 
+        u8g2_ClearBuffer(&display);
+
         KEY_UPDATES();
 
         if (!KEYS_HELD() && !keys_released)
@@ -953,6 +995,9 @@ int main()
         {
             GD();
         }
+        
+        u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false);
+        u8g2_SendBuffer(&display);
 
         FPS++;
 

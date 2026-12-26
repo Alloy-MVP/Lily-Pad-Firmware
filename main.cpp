@@ -12,6 +12,7 @@
 
 u8g2_t display;
 
+bool GD_menu = true;
 int Display_FPS = 0;
 int FPS = 0;
 int level = 0;
@@ -109,7 +110,6 @@ int Level_Stats[4][3] =
     {10, 0, 0},
     {20, 0, 0},
     {30, 0, 0}
-
 };
 
 char Level_Names[4][20] =
@@ -119,6 +119,17 @@ char Level_Names[4][20] =
     "Second Level",
     "Third Level"
 };
+
+struct Level_Layout
+{
+    int x;
+    int y;
+    char object;
+    char direction;
+    int length;
+};
+
+
 
 
 const uint8_t (*KEYMAP)[3] = KEYMAP_GD;
@@ -698,6 +709,31 @@ void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered, 
 }
 
 
+Level_Layout Level1[100] =
+{
+    {0, 31, '_', '\0', 128}
+};
+
+
+void LEVEL()
+{
+    u8g2_DrawStr(&display, 0, 6, "terraing");
+    for (int i = 0; i < 1; i++)
+    {
+        int x = Level1[i].x;
+        int y = Level1[i].y;
+        char object = Level1[i].object;
+        char direction = Level1[i].direction;
+        int length = Level1[i].length;
+
+        if (object == '_')
+        {
+            u8g2_DrawHLine(&display, x, y, length);
+        }
+    }
+}
+
+
 void MAIN_MENU()
 {
     // u8g2_ClearBuffer(&display);
@@ -831,21 +867,29 @@ void LOADOUTS()
 
 void GD()
 {
-    u8g2_DrawTriangle(&display, 1, 16, 5, 12, 5, 20);
-    u8g2_DrawTriangle(&display, 126, 16, 122, 12, 122, 20);
+    if (GD_menu)
+    {
+        u8g2_DrawTriangle(&display, 1, 16, 5, 12, 5, 20);
+        u8g2_DrawTriangle(&display, 126, 16, 122, 12, 122, 20);
 
-    u8g2_DrawRBox(&display, 24, 0, 80, 15, 4);
+        u8g2_DrawRBox(&display, 24, 0, 80, 15, 4);
 
 
-    u8g2_SetDrawColor(&display, 0);
-    int leveltext_width = u8g2_GetStrWidth(&display, Level_Names[level]);
-    int x_centered = (128 - leveltext_width) / 2;
-    u8g2_DrawStr(&display, x_centered, 10, Level_Names[level]);
-    u8g2_SetDrawColor(&display, 1);
+        u8g2_SetDrawColor(&display, 0);
+        int leveltext_width = u8g2_GetStrWidth(&display, Level_Names[level]);
+        int x_centered = (128 - leveltext_width) / 2;
+        u8g2_DrawStr(&display, x_centered, 10, Level_Names[level]);
+        u8g2_SetDrawColor(&display, 1);
 
-    u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level][0], true, true);
-    u8g2_DrawRBox(&display, 24, 25, (Level_Stats[level][0] * 80) / 100, 5, 2);
-    u8g2_DrawRFrame(&display, 24, 25, 80, 5, 2);
+        u8g2_DrawStr_INT(&display, 60, 22, Level_Stats[level][0], true, true);
+        u8g2_DrawRBox(&display, 24, 25, (Level_Stats[level][0] * 80) / 100, 5, 2);
+        u8g2_DrawRFrame(&display, 24, 25, 80, 5, 2);
+    }
+
+    else
+    {
+        LEVEL();
+    }
 }
 
 void mode_change()
@@ -932,9 +976,17 @@ void mode_change()
         {
             if (KEYS_PRESSED_ARRAY[i] == 5)
             {
-                mode = main_menu;
-                keys_released = false;
-                KEY_REPORT_CLEAR();
+                if (!GD_menu)
+                {
+                    GD_menu = true;
+                }
+
+                else
+                {
+                    mode = main_menu;
+                    keys_released = false;
+                    KEY_REPORT_CLEAR();
+                }
             }
 
             else if (KEYS_PRESSED_ARRAY[i] == 1)
@@ -951,6 +1003,11 @@ void mode_change()
                 {
                     level++;
                 }
+            }
+
+            else if (KEYS_PRESSED_ARRAY[i] == 7 && GD_menu)
+            {
+                GD_menu = false;
             }
         }
     }

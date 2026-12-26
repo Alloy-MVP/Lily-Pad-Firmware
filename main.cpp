@@ -711,14 +711,18 @@ void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered, 
 
 Level_Layout Level1[100] =
 {
-    {0, 31, '_', '\0', 128}
+    {0, 31, '_', '\0', 128},
+    {50, 27, '^', 'u', 0},
+    {55, 27, '^', 'd', 0},
+    {60, 27, '^', 'l', 0},
+    {65, 27, '^', 'r', 0}
 };
 
 
 void LEVEL()
 {
     u8g2_DrawStr(&display, 0, 6, "terraing");
-    for (int i = 0; i < 1; i++)
+    for (int i = 0; i < 5; i++)
     {
         int x = Level1[i].x;
         int y = Level1[i].y;
@@ -729,6 +733,37 @@ void LEVEL()
         if (object == '_')
         {
             u8g2_DrawHLine(&display, x, y, length);
+        }
+
+        else if (object == '^')
+        {
+            if (direction == 'u')
+            {
+                u8g2_DrawHLine(&display, x, y+3, 4);
+                u8g2_DrawLine(&display, x, y+3, x+2, y);
+                u8g2_DrawLine(&display, x+2, y, x+3, y+3);
+            }
+
+            else if (direction == 'd')
+            {
+                u8g2_DrawHLine(&display, x, y, 4);
+                u8g2_DrawLine(&display, x, y, x+2, y+3);
+                u8g2_DrawLine(&display, x+2, y+3, x+3, y);
+            }
+
+            else if (direction == 'l')
+            {
+                u8g2_DrawVLine(&display, x+3, y, 4);
+                u8g2_DrawLine(&display, x+3, y, x, y+2);
+                u8g2_DrawLine(&display, x, y+2, x+3, y+3);
+            }
+
+            else if (direction == 'r')
+            {
+                u8g2_DrawVLine(&display, x, y, 4);
+                u8g2_DrawLine(&display, x, y, x+3, y+2);
+                u8g2_DrawLine(&display, x+3, y+2, x, y+3);
+            }
         }
     }
 }

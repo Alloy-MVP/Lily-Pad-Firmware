@@ -712,17 +712,20 @@ void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered, 
 Level_Layout Level1[100] =
 {
     {0, 31, '_', '\0', 128},
-    {50, 27, '^', 'u', 0},
-    {55, 27, '^', 'd', 0},
-    {60, 27, '^', 'l', 0},
-    {65, 27, '^', 'r', 0}
+    {10, 27, '^', 'u', 0},
+    {15, 27, '^', 'd', 0},
+    {20, 27, '^', 'l', 0},
+    {25, 27, '^', 'r', 0},
+    {30, 27, '#', '\0', 0}
 };
 
 
 void LEVEL()
 {
     u8g2_DrawStr(&display, 0, 6, "terraing");
-    for (int i = 0; i < 5; i++)
+    u8g2_DrawFrame(&display, 5, 27, 4, 4);
+
+    for (int i = 0; i < 6; i++)
     {
         int x = Level1[i].x;
         int y = Level1[i].y;
@@ -764,6 +767,11 @@ void LEVEL()
                 u8g2_DrawLine(&display, x, y, x+3, y+2);
                 u8g2_DrawLine(&display, x+3, y+2, x, y+3);
             }
+        }
+
+        else if (object == '#')
+        {
+            u8g2_DrawBox(&display, x, y, 4, 4);
         }
     }
 }

@@ -732,7 +732,12 @@ Level_Layout Level1[100] =
     {83, 26, 'p', 'd', 0},
     {89, 26, 'p', 'l', 0},
     {95, 26, 'p', 'r', 0},
-    {101, 26, 'o', '\0', 0}
+    {101, 26, 'o', '\0', 0},
+    {107, 21, 'O', '\0', 0},
+    {113, 26, 'd', 'u', 0},
+    {113, 20, 'd', 'd', 0},
+    {113, 14, 'd', 'l', 0},
+    {113, 8, 'd', 'r', 0}
 };
 
 
@@ -741,7 +746,7 @@ void LEVEL()
     u8g2_DrawStr(&display, 0, 6, "terraing");
     u8g2_DrawFrame(&display, 5, 26, 5, 5);
 
-    for (int i = 0; i < 20; i++)
+    for (int i = 0; i < 25; i++)
     {
         int x = Level1[i].x;
         int y = Level1[i].y;
@@ -894,6 +899,43 @@ void LEVEL()
         {
             u8g2_DrawCircle(&display, x+2, y+2, 2, U8G2_DRAW_ALL);
             u8g2_DrawPixel(&display, x+2, y+2);
+        }
+
+        else if (object == 'O')
+        {
+            u8g2_DrawEllipse(&display, x+2, y+5, 2, 4, U8G2_DRAW_ALL);
+        }
+
+        else if (object == 'd')
+        {
+            u8g2_DrawDisc(&display, x+2, y+2, 2, U8G2_DRAW_ALL);
+            u8g2_SetDrawColor(&display, 0);
+
+            if (direction == 'r')
+            {
+                u8g2_DrawLine(&display, x+2, y+1, x+3, y+2);
+                u8g2_DrawLine(&display, x+2 ,y+3, x+3, y+2);
+            }
+
+            else if (direction == 'l')
+            {
+                u8g2_DrawLine(&display, x+2, y+1, x+1, y+2);
+                u8g2_DrawLine(&display, x+2, y+3, x+1, y+2);
+            }
+
+            else if (direction == 'd')
+            {
+                u8g2_DrawLine(&display, x+1, y+2, x+2, y+3);
+                u8g2_DrawLine(&display, x+3, y+2, x+2, y+3);
+            }
+
+            else if (direction == 'u')
+            {
+                u8g2_DrawLine(&display, x+1, y+2, x+2, y+1);
+                u8g2_DrawLine(&display, x+3, y+2, x+2, y+1);
+            }
+
+            u8g2_SetDrawColor(&display, 1);
         }
     }
 }

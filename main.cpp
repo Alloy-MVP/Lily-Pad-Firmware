@@ -725,9 +725,9 @@ Level_Layout Level1[100] =
     {59, 26, '*', 'r', 0},
     {65, 26, '<', '\0', 0},
     {71, 26, '>', '\0', 1},
-    {71, 26, '>', '\0', 2},
-    {71, 26, '>', '\0', 3},
-    {71, 26, '>', '\0', 4},
+    {71, 20, '>', '\0', 2},
+    {71, 14, '>', '\0', 3},
+    {71, 8, '>', '\0', 4},
 };
 
 
@@ -822,10 +822,40 @@ void LEVEL()
             u8g2_DrawLine(&display, x+2, y+4, x, y+2);
         }
 
-        else if (object == '>')
+        else if (object == '>' && length == 1)
         {
             u8g2_DrawLine(&display, x, y, x+2, y+2);
             u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+        }
+
+        else if (object == '>' && length == 2)
+        {
+            u8g2_DrawLine(&display, x, y, x+2, y+2);
+            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
+        }
+
+        else if (object == '>' && length == 3)
+        {
+            u8g2_DrawLine(&display, x, y, x+2, y+2);
+            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
+            u8g2_DrawLine(&display, x+6, y, x+8, y+2);
+            u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
+        }
+
+        else if (object == '>' && length == 4)
+        {
+            u8g2_DrawLine(&display, x, y, x+2, y+2);
+            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
+            u8g2_DrawLine(&display, x+6, y, x+8, y+2);
+            u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
+            u8g2_DrawLine(&display, x+9, y, x+11, y+2);
+            u8g2_DrawLine(&display, x+9, y+4, x+11, y+2);
         }
     }
 }

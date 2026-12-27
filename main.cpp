@@ -109,7 +109,7 @@ const uint8_t LOADOUT_5[3][3] =
 
 int Level_Stats[4][3] =
 {
-    {50, 0, 25},
+    {50, 0, 26},
     {10, 0, 1},
     {20, 0, 1},
     {30, 0, 1}
@@ -736,7 +736,8 @@ Level_Layout Test[100] =
     {89, 26, 'p', 'l', 0},
     {95, 26, 'p', 'r', 0},
     {101, 26, 'o', '\0', 0},
-    {107, 21, 'O', '\0', 0},
+    {107, 21, 'O', 'l', 0},
+    {101, 16, 'O', 'u', 0},
     {113, 26, 'd', 'u', 0},
     {113, 20, 'd', 'd', 0},
     {113, 14, 'd', 'l', 0},
@@ -931,7 +932,15 @@ void LEVEL()
 
         else if (object == 'O')
         {
-            u8g2_DrawEllipse(&display, x+2, y+5, 2, 4, U8G2_DRAW_ALL);
+            if (direction == 'l')
+            {
+                u8g2_DrawEllipse(&display, x+2, y+5, 2, 4, U8G2_DRAW_ALL);
+            }
+
+            else if (direction == 'u')
+            {
+                u8g2_DrawEllipse(&display, x+5, y+2, 4, 2, U8G2_DRAW_ALL);
+            }
         }
 
         else if (object == 'd')
@@ -978,54 +987,56 @@ int Y = 0;
 
 void PLAYER()
 {
-    last_player_y = player_y;
-
-    if (!is_on_floor)
+    if (level != 0)
     {
-        velocity += gravity;
-        player_y += velocity;
-    }
+        last_player_y = player_y;
 
-    if (key_states[1][1] && is_on_floor)
-    {
-        is_on_floor = false;
-        velocity += jump_velocity;
-    }
-
-    for (int i = 0; i < Level_Stats[level][2]; i++)
-    {
-        int x = ALL_LEVELS[level][i].x;
-        int y = ALL_LEVELS[level][i].y - camera_y;
-        char object = ALL_LEVELS[level][i].object;
-        char direction = ALL_LEVELS[level][i].direction;
-        int length = ALL_LEVELS[level][i].length;
-
-        if (object == '_')
+        if (!is_on_floor)
         {
-            if (5 < x + length && x < 5 + 5 && last_player_y+5 <= y && y <= player_y+5 && velocity > 0)
+            velocity += gravity;
+            player_y += velocity;
+        }
+
+        if (key_states[1][1] && is_on_floor)
+        {
+            is_on_floor = false;
+            velocity += jump_velocity;
+        }
+
+        for (int i = 0; i < Level_Stats[level][2]; i++)
+        {
+            int x = ALL_LEVELS[level][i].x;
+            int y = ALL_LEVELS[level][i].y - camera_y;
+            char object = ALL_LEVELS[level][i].object;
+            char direction = ALL_LEVELS[level][i].direction;
+            int length = ALL_LEVELS[level][i].length;
+
+            if (object == '_')
             {
-                colliding = true;
-                // dead = false;
-                Y = y;
+                if (5 < x + length && x < 5 + 5 && last_player_y+5 <= y && y <= player_y+5 && velocity > 0)
+                {
+                    colliding = true;
+                    Y = y;
+                }
             }
         }
-    }
 
-    if (colliding && !dead)
-    {
-        is_on_floor = true;
-        velocity = 0;
-        player_y = Y - 5;
-        colliding = false;
-    }
+        if (colliding && !dead)
+        {
+            is_on_floor = true;
+            velocity = 0;
+            player_y = Y - 5;
+            colliding = false;
+        }
 
-    camera_y = player_y - 20;
+        camera_y = player_y - 20;
 
-    if (max_height > player_y)
-    {
-        max_height = player_y;
+        if (max_height > player_y)
+        {
+            max_height = player_y;
+        }
+        u8g2_DrawStr_INT(&display, 0, 6, 26-max_height, false, false);
     }
-    u8g2_DrawStr_INT(&display, 0, 6, 26-max_height, false, false);
 }   
 
 void MAIN_MENU()

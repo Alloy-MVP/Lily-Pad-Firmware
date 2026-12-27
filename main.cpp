@@ -18,6 +18,7 @@ int FPS = 0;
 int level = 0;
 int loadout = 0;
 int selected = 0;
+bool is_on_floor = false;
 bool usb_keyboard_disabled = true;
 const char* mode_text = "Main Menu";
 bool keys_released = true;
@@ -764,10 +765,12 @@ Level_Layout* ALL_LEVELS[] =
     Level3
 };
 
+
+float player_y = 15;
+
 void LEVEL()
 {
-    u8g2_DrawStr(&display, 0, 6, "terraing");
-    u8g2_DrawFrame(&display, 5, 26, 5, 5);
+    u8g2_DrawFrame(&display, 5, player_y, 5, 5);
 
     for (int i = 0; i < Level_Stats[level][2]; i++)
     {
@@ -963,6 +966,38 @@ void LEVEL()
     }
 }
 
+float velocity = 0;
+float gravity = 0.05;
+float jump_velocity = -1.1;
+float max_height = 30;
+
+void PLAYER()
+{
+    if (!is_on_floor)
+    {
+        velocity += gravity;
+        player_y += velocity;
+    }
+
+    if (key_states[1][1] && is_on_floor)
+    {
+        is_on_floor = false;
+        velocity += jump_velocity;
+    }
+
+    if (player_y >= 26 && velocity > 0)
+    {
+        is_on_floor = true;
+        velocity = 0;
+        player_y = 26;
+    }
+
+    if (max_height > player_y)
+    {
+        max_height = player_y;
+    }
+    u8g2_DrawStr_INT(&display, 0, 6, 26-max_height, false, false);
+}   
 
 void MAIN_MENU()
 {
@@ -1115,6 +1150,7 @@ void GD()
 
     else
     {
+        PLAYER();
         LEVEL();
     }
 }

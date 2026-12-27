@@ -973,9 +973,13 @@ float gravity = 0.05;
 float jump_velocity = -1.1;
 float max_height = 30;
 float camera_x = 0;
+float last_player_y = 15;
+int Y = 0;
 
 void PLAYER()
 {
+    last_player_y = player_y;
+
     if (!is_on_floor)
     {
         velocity += gravity;
@@ -998,9 +1002,11 @@ void PLAYER()
 
         if (object == '_')
         {
-            if (5 < x + length && x < 5 + 5 && velocity > 0)
+            if (5 < x + length && x < 5 + 5 && last_player_y+5 <= y && y <= player_y+5 && velocity > 0)
             {
                 colliding = true;
+                // dead = false;
+                Y = y;
             }
         }
     }
@@ -1009,7 +1015,7 @@ void PLAYER()
     {
         is_on_floor = true;
         velocity = 0;
-        player_y = 26;
+        player_y = Y - 5;
         colliding = false;
     }
 

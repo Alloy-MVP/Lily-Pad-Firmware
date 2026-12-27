@@ -108,8 +108,8 @@ int Level_Stats[4][3] =
 {
     {50, 0, 25},
     {10, 0, 2},
-    {20, 0, 0},
-    {30, 0, 0}
+    {20, 0, 1},
+    {30, 0, 1}
 };
 
 char Level_Names[4][20] =
@@ -746,10 +746,22 @@ Level_Layout Level1[100] =
     {0, 0, '_', '\0', 300}
 };
 
+Level_Layout Level2[100] =
+{
+    {0, 31, '_', '\0', 10}
+};
+
+Level_Layout Level3[100] =
+{
+    {0, 31, '_', '\0', 10}
+};
+
 Level_Layout* ALL_LEVELS[] =
 {
     Test,
-    Level1
+    Level1,
+    Level2,
+    Level3
 };
 
 void LEVEL()
@@ -979,7 +991,6 @@ void MAIN_MENU()
 
 void LOADOUTS()
 {
-    // u8g2_ClearBuffer(&display);
     u8g2_DrawStr(&display, 73, 6, mode_text);
     u8g2_DrawVLine(&display, 70, 0, 32);
 
@@ -1054,33 +1065,31 @@ void LOADOUTS()
         u8g2_DrawBox(&display, 74, 23, 8, 8);
     }
 
-    else if (key_states[1][1] == 1)
+    if (key_states[1][1] == 1)
     {
         u8g2_DrawBox(&display, 85, 12, 8, 8);
     }
 
-    else if (key_states[2][1] == 1)
+    if (key_states[2][1] == 1)
     {
         u8g2_DrawBox(&display, 85, 23, 8, 8);
     }
 
-    else if (key_states[2][2] == 1)
+    if (key_states[2][2] == 1)
     {
         u8g2_DrawBox(&display, 96, 23, 8, 8);
     }
 
-    else if (key_states[1][0] == 1)
+    if (key_states[1][0] == 1)
     {
         u8g2_DrawBox(&display, 118, 12, 8, 8);
     }
 
-    else if (key_states[2][0] == 1)
+    if (key_states[2][0] == 1)
     {
         u8g2_DrawBox(&display, 118, 23, 8, 8);
     }
     u8g2_SetDrawColor(&display, 1);
-
-    // u8g2_SendBuffer(&display);
 }
 
 void GD()

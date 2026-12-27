@@ -19,6 +19,8 @@ int level = 0;
 int loadout = 0;
 int selected = 0;
 bool is_on_floor = false;
+bool colliding = false;
+bool dead = false;
 bool usb_keyboard_disabled = true;
 const char* mode_text = "Main Menu";
 bool keys_released = true;
@@ -108,7 +110,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 25},
-    {10, 0, 2},
+    {10, 0, 1},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -743,8 +745,7 @@ Level_Layout Test[100] =
 
 Level_Layout Level1[100] =
 {
-    {0, 31, '_', '\0', 300},
-    {0, 0, '_', '\0', 300}
+    {0, 31, '_', '\0', 300}
 };
 
 Level_Layout Level2[100] =
@@ -767,6 +768,7 @@ Level_Layout* ALL_LEVELS[] =
 
 
 float player_y = 15;
+float camera_y = 0;
 
 void LEVEL()
 {
@@ -775,7 +777,7 @@ void LEVEL()
     for (int i = 0; i < Level_Stats[level][2]; i++)
     {
         int x = ALL_LEVELS[level][i].x;
-        int y = ALL_LEVELS[level][i].y;
+        int y = ALL_LEVELS[level][i].y - camera_y;
         char object = ALL_LEVELS[level][i].object;
         char direction = ALL_LEVELS[level][i].direction;
         int length = ALL_LEVELS[level][i].length;
@@ -970,6 +972,7 @@ float velocity = 0;
 float gravity = 0.05;
 float jump_velocity = -1.1;
 float max_height = 30;
+float camera_x = 0;
 
 void PLAYER()
 {
@@ -985,12 +988,32 @@ void PLAYER()
         velocity += jump_velocity;
     }
 
-    if (player_y >= 26 && velocity > 0)
+    for (int i = 0; i < Level_Stats[level][2]; i++)
+    {
+        int x = ALL_LEVELS[level][i].x;
+        int y = ALL_LEVELS[level][i].y - camera_y;
+        char object = ALL_LEVELS[level][i].object;
+        char direction = ALL_LEVELS[level][i].direction;
+        int length = ALL_LEVELS[level][i].length;
+
+        if (object == '_')
+        {
+            if (5 < x + length && x < 5 + 5 && velocity > 0)
+            {
+                colliding = true;
+            }
+        }
+    }
+
+    if (colliding && !dead)
     {
         is_on_floor = true;
         velocity = 0;
         player_y = 26;
+        colliding = false;
     }
+
+    camera_y = player_y - 20;
 
     if (max_height > player_y)
     {

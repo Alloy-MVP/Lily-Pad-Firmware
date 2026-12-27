@@ -106,8 +106,8 @@ const uint8_t LOADOUT_5[3][3] =
 
 int Level_Stats[4][3] =
 {
-    {50, 0, 0},
-    {10, 0, 0},
+    {50, 0, 25},
+    {10, 0, 2},
     {20, 0, 0},
     {30, 0, 0}
 };
@@ -711,7 +711,7 @@ void u8g2_DrawStr_INT(u8g2_t *display, int x, int y, int number, bool centered, 
 
 
 
-Level_Layout Level1[100] =
+Level_Layout Test[100] =
 {
     {0, 31, '_', '\0', 5},
     {11, 26, '^', 'u', 0},
@@ -740,19 +740,30 @@ Level_Layout Level1[100] =
     {113, 8, 'd', 'r', 0}
 };
 
+Level_Layout Level1[100] =
+{
+    {0, 31, '_', '\0', 300},
+    {0, 0, '_', '\0', 300}
+};
+
+Level_Layout* ALL_LEVELS[] =
+{
+    Test,
+    Level1
+};
 
 void LEVEL()
 {
     u8g2_DrawStr(&display, 0, 6, "terraing");
     u8g2_DrawFrame(&display, 5, 26, 5, 5);
 
-    for (int i = 0; i < 25; i++)
+    for (int i = 0; i < Level_Stats[level][2]; i++)
     {
-        int x = Level1[i].x;
-        int y = Level1[i].y;
-        char object = Level1[i].object;
-        char direction = Level1[i].direction;
-        int length = Level1[i].length;
+        int x = ALL_LEVELS[level][i].x;
+        int y = ALL_LEVELS[level][i].y;
+        char object = ALL_LEVELS[level][i].object;
+        char direction = ALL_LEVELS[level][i].direction;
+        int length = ALL_LEVELS[level][i].length;
 
         if (object == '_')
         {

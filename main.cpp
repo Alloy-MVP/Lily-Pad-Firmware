@@ -110,7 +110,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 1},
+    {10, 0, 3},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -746,7 +746,9 @@ Level_Layout Test[100] =
 
 Level_Layout Level1[100] =
 {
-    {0, 31, '_', '\0', 300}
+    {0, 31, '_', '\0', 300},
+    {11, 26, '#', '\0', 0},
+    {11, 21, '#', '\0', 0}
 };
 
 Level_Layout Level2[100] =
@@ -768,12 +770,12 @@ Level_Layout* ALL_LEVELS[] =
 };
 
 
-float player_y = 15;
+float player_y = 25;
 float camera_y = 0;
 
 void LEVEL()
 {
-    u8g2_DrawFrame(&display, 5, player_y, 5, 5);
+    u8g2_DrawFrame(&display, 5, player_y - camera_y, 5, 5);
 
     for (int i = 0; i < Level_Stats[level][2]; i++)
     {
@@ -991,6 +993,12 @@ void PLAYER()
     {
         last_player_y = player_y;
 
+        if (player_y < 24 && velocity >= 0)
+        {
+            is_on_floor = true;
+            velocity = 0;
+        }
+
         if (!is_on_floor)
         {
             velocity += gravity;
@@ -1003,10 +1011,16 @@ void PLAYER()
             velocity += jump_velocity;
         }
 
+        if (key_states[2][2])
+        {
+            player_y = 25;
+            is_on_floor = false;
+        }
+
         for (int i = 0; i < Level_Stats[level][2]; i++)
         {
             int x = ALL_LEVELS[level][i].x;
-            int y = ALL_LEVELS[level][i].y - camera_y;
+            int y = ALL_LEVELS[level][i].y;
             char object = ALL_LEVELS[level][i].object;
             char direction = ALL_LEVELS[level][i].direction;
             int length = ALL_LEVELS[level][i].length;
@@ -1292,7 +1306,7 @@ void mode_change()
                 }
             }
 
-            else if (KEYS_PRESSED_ARRAY[i] == 1)
+            else if (KEYS_PRESSED_ARRAY[i] == 1 && GD_menu)
             {
                 if (level > 0)
                 {
@@ -1300,7 +1314,7 @@ void mode_change()
                 }
             }
 
-            else if (KEYS_PRESSED_ARRAY[i] == 4)
+            else if (KEYS_PRESSED_ARRAY[i] == 4 && GD_menu)
             {
                 if (level < 3)
                 {

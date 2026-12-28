@@ -15,6 +15,8 @@ u8g2_t display;
 bool GD_menu = true;
 int Display_FPS = 0;
 int FPS = 0;
+int Display_TPS = 0;
+int TPS = 0;
 int level = 0;
 int loadout = 0;
 int selected = 0;
@@ -1364,6 +1366,12 @@ void mode_change()
     }
 }
 
+void PHYSICS()
+{
+    TPS++;
+}
+
+
 
 
 int main()
@@ -1390,6 +1398,10 @@ int main()
 
     uint64_t previous_time = time_us_64();
 
+    double delta_time = 1.0 / 240.0;
+    double start_time = time_us_64() / 1000000.0;
+    double accumulator = 0.0;
+
     while (true)
     {
         tud_task();
@@ -1397,13 +1409,32 @@ int main()
         u8g2_ClearBuffer(&display);
 
         KEY_UPDATES();
-
         if (!KEYS_HELD() && !keys_released)
         {
             keys_released = true;
         }
-
         KEYS_PRESSED();
+
+
+        double new_time = time_us_64() / 1000000.0;
+        double frame_time = new_time - start_time;
+
+        if (frame_time > 0.25)
+        {
+            frame_time = 0.25;
+        }
+        start_time = new_time;
+        accumulator += frame_time;
+
+        while (accumulator >= delta_time)
+        {
+            if (mode == gd && !GD_menu)
+            {
+                PHYSICS();
+            }
+            accumulator -= delta_time;
+        }
+
 
         mode_change();
 
@@ -1434,6 +1465,7 @@ int main()
         }
         
         u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false, false);
+        u8g2_DrawStr_INT(&display, 90, 6, Display_TPS, false, false);
         u8g2_SendBuffer(&display);
 
         FPS++;
@@ -1441,7 +1473,9 @@ int main()
         if (time_us_64() - previous_time >= 1000000)
         {
             Display_FPS = FPS;
+            Display_TPS = TPS;
             FPS = 0;
+            TPS = 0;
             previous_time = time_us_64();
         }
     }

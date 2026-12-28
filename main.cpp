@@ -110,7 +110,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 6},
+    {10, 0, 4},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -749,8 +749,8 @@ Level_Layout Level1[100] =
     {0, 31, '_', '\0', 300},
     {11, 26, '#', '\0', 0},
     {11, 21, '#', '\0', 0},
-    {30, 26, '^', 'u', 0},
-    {35, 26, '^', 'u', 0},
+    // {30, 26, '^', 'u', 0},
+    // {35, 26, '^', 'u', 0},
     {40, 26, '^', 'u', 0}
 };
 
@@ -984,10 +984,11 @@ void LEVEL()
 }
 
 float velocity = 0;
-float gravity = 0.1;
-float jump_velocity = -1.6;
+float gravity = 0.14;
+float jump_velocity = -1.86;
 int airtime_frames = 0;
 int frames = 0;
+int max_height = 26;
 float last_player_y = 15;
 int Y = 0;
 
@@ -1000,8 +1001,7 @@ void PLAYER()
 
         // if (player_y < 24 && velocity >= 0)
         // {
-        //     is_on_floor = true;
-        //     velocity = 0;
+        //     dead = true;
         // }
 
         if (dead)
@@ -1070,17 +1070,19 @@ void PLAYER()
 
         camera_y = player_y - 20;
 
-        // if (max_height > player_y)
-        // {
-        //     max_height = player_y;
-        // }
+        if (max_height > player_y)
+        {
+            max_height = player_y;
+        }
         u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
         u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
+        u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
+        u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
     }
 
     if (!dead)
     {
-        camera_x += 0.8;
+        camera_x += 0.866;
         frames++;
     }
 }   

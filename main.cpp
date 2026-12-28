@@ -986,7 +986,7 @@ void LEVEL()
 float velocity = 0;
 float gravity = 0.05;
 float jump_velocity = -1.1;
-float printable = 0;
+float frames = 0;
 float last_player_y = 15;
 int Y = 0;
 
@@ -995,6 +995,7 @@ void PLAYER()
     if (level != 0)
     {
         last_player_y = player_y;
+        colliding = false;
 
         // if (player_y < 24 && velocity >= 0)
         // {
@@ -1002,16 +1003,17 @@ void PLAYER()
         //     velocity = 0;
         // }
 
+        if (dead)
+        {
+            is_on_floor = true;
+            velocity = 0;
+        }
+
         if (!is_on_floor)
         {
             velocity += gravity;
             player_y += velocity;
-            printable += 1;
-        }
-
-        if (is_on_floor)
-        {
-            printable = 0;
+            frames += 1;
         }
 
         if (key_states[1][1] && is_on_floor)
@@ -1023,7 +1025,10 @@ void PLAYER()
         if (key_states[2][2])
         {
             player_y = 25;
+            camera_x = 0;
             is_on_floor = false;
+            dead = false;
+            frames = 0;
         }
 
         for (int i = 0; i < Level_Stats[level][2]; i++)
@@ -1036,10 +1041,19 @@ void PLAYER()
 
             if (object == '_')
             {
-                if (5 < x + length && x < 5 + 5 && last_player_y+5 <= y && y <= player_y+5 && velocity > 0)
+                if (5 + camera_x < x + length && x < 10 + camera_x && player_y+5 > y && y+5 > player_y && velocity > 0)
                 {
                     colliding = true;
                     Y = y;
+                }
+            }
+
+            else if (object == '^')
+            {
+                if (5 + camera_x < x + 5 && x < 10 + camera_x && player_y+5 > y && y+5 > player_y)
+                {
+                    dead = true;
+                    colliding = true;
                 }
             }
         }
@@ -1058,10 +1072,13 @@ void PLAYER()
         // {
         //     max_height = player_y;
         // }
-        u8g2_DrawStr_INT(&display, 0, 6, printable, false, false);
+        u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     }
 
-    camera_x += 0.2;
+    if (!dead)
+    {
+        camera_x += 0.8;
+    }
 }   
 
 void MAIN_MENU()

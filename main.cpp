@@ -984,9 +984,10 @@ void LEVEL()
 }
 
 float velocity = 0;
-float gravity = 0.05;
-float jump_velocity = -1.1;
-float frames = 0;
+float gravity = 0.1;
+float jump_velocity = -1.6;
+int airtime_frames = 0;
+int frames = 0;
 float last_player_y = 15;
 int Y = 0;
 
@@ -1013,7 +1014,7 @@ void PLAYER()
         {
             velocity += gravity;
             player_y += velocity;
-            frames += 1;
+            airtime_frames += 1;
         }
 
         if (key_states[1][1] && is_on_floor)
@@ -1028,6 +1029,7 @@ void PLAYER()
             camera_x = 0;
             is_on_floor = false;
             dead = false;
+            airtime_frames = 0;
             frames = 0;
         }
 
@@ -1073,11 +1075,13 @@ void PLAYER()
         //     max_height = player_y;
         // }
         u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
+        u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
     }
 
     if (!dead)
     {
-        camera_x += 0.8;
+        camera_x += 1;
+        frames += 1;
     }
 }   
 

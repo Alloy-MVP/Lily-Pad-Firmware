@@ -996,98 +996,11 @@ int Y = 0;
 
 void PLAYER()
 {
-    if (level != 0)
-    {
-        last_player_y = player_y;
-        colliding = false;
-
-        // if (player_y < 24 && velocity >= 0)
-        // {
-        //     dead = true;
-        // }
-
-        if (dead)
-        {
-            is_on_floor = true;
-            velocity = 0;
-        }
-
-        if (!is_on_floor)
-        {
-            velocity += gravity;
-            player_y += velocity;
-            airtime_frames++;
-        }
-
-        if (key_states[1][1] && is_on_floor)
-        {
-            is_on_floor = false;
-            velocity += jump_velocity;
-        }
-
-        if (key_states[2][2])
-        {
-            player_y = 25;
-            camera_x = 0;
-            is_on_floor = false;
-            dead = false;
-            airtime_frames = 0;
-            frames = 0;
-        }
-
-        for (int i = 0; i < Level_Stats[level][2]; i++)
-        {
-            int x = ALL_LEVELS[level][i].x;
-            int y = ALL_LEVELS[level][i].y;
-            char object = ALL_LEVELS[level][i].object;
-            char direction = ALL_LEVELS[level][i].direction;
-            int length = ALL_LEVELS[level][i].length;
-
-            if (object == '_')
-            {
-                if (5 + camera_x < x + length && x < 10 + camera_x && player_y+5 > y && y+5 > player_y && velocity > 0)
-                {
-                    colliding = true;
-                    Y = y;
-                }
-            }
-
-            else if (object == '^')
-            {
-                if (5 + camera_x < x + 5 && x < 10 + camera_x && player_y+5 > y && y+5 > player_y)
-                {
-                    dead = true;
-                    colliding = true;
-                }
-            }
-        }
-
-        if (colliding && !dead)
-        {
-            is_on_floor = true;
-            velocity = 0;
-            player_y = Y - 5;
-            colliding = false;
-        }
-
-        camera_y = player_y - 20;
-
-        if (max_height > player_y)
-        {
-            max_height = player_y;
-        }
-        u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
-        u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
-        u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
-        u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
-    }
-
-    if (!dead)
-    {
-        camera_x += 0.866;
-        frames++;
-    }
-}   
+    u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
+    u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
+    u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
+    u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
+}
 
 void MAIN_MENU()
 {
@@ -1368,7 +1281,94 @@ void mode_change()
 
 void PHYSICS()
 {
-    TPS++;
+    if (level != 0)
+    {
+        TPS++;
+        last_player_y = player_y;
+        colliding = false;
+
+        // if (player_y < 24 && velocity >= 0)
+        // {
+        //     dead = true;
+        // }
+
+        if (dead)
+        {
+            is_on_floor = true;
+            velocity = 0;
+        }
+
+        if (!is_on_floor)
+        {
+            velocity += gravity;
+            player_y += velocity;
+            airtime_frames++;
+        }
+
+        if (key_states[1][1] && is_on_floor)
+        {
+            is_on_floor = false;
+            velocity += jump_velocity;
+        }
+
+        if (key_states[2][2])
+        {
+            player_y = 25;
+            camera_x = 0;
+            is_on_floor = false;
+            dead = false;
+            airtime_frames = 0;
+            frames = 0;
+        }
+
+        for (int i = 0; i < Level_Stats[level][2]; i++)
+        {
+            int x = ALL_LEVELS[level][i].x;
+            int y = ALL_LEVELS[level][i].y;
+            char object = ALL_LEVELS[level][i].object;
+            char direction = ALL_LEVELS[level][i].direction;
+            int length = ALL_LEVELS[level][i].length;
+
+            if (object == '_')
+            {
+                if (5 + camera_x < x + length && x < 10 + camera_x && player_y+5 > y && y+5 > player_y && velocity > 0)
+                {
+                    colliding = true;
+                    Y = y;
+                }
+            }
+
+            else if (object == '^')
+            {
+                if (5 + camera_x < x + 5 && x < 10 + camera_x && player_y+5 > y && y+5 > player_y)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+            }
+        }
+
+        if (colliding && !dead)
+        {
+            is_on_floor = true;
+            velocity = 0;
+            player_y = Y - 5;
+            colliding = false;
+        }
+
+        camera_y = player_y - 20;
+
+        if (max_height > player_y)
+        {
+            max_height = player_y;
+        }
+    }
+
+    if (!dead)
+    {
+        camera_x += 0.2165;
+        frames++;
+    }
 }
 
 

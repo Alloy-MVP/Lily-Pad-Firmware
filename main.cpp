@@ -1014,7 +1014,7 @@ void PLAYER()
         {
             velocity += gravity;
             player_y += velocity;
-            airtime_frames += 1;
+            airtime_frames++;
         }
 
         if (key_states[1][1] && is_on_floor)
@@ -1080,8 +1080,8 @@ void PLAYER()
 
     if (!dead)
     {
-        camera_x += 1;
-        frames += 1;
+        camera_x += 0.8;
+        frames++;
     }
 }   
 
@@ -1277,7 +1277,7 @@ void mode_change()
             {
                 if (selected + 1 <= 5)
                 {
-                    selected += 1;
+                    selected++;
                 }
             }
 

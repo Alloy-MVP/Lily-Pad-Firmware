@@ -110,7 +110,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 3},
+    {10, 0, 6},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -748,7 +748,10 @@ Level_Layout Level1[100] =
 {
     {0, 31, '_', '\0', 300},
     {11, 26, '#', '\0', 0},
-    {11, 21, '#', '\0', 0}
+    {11, 21, '#', '\0', 0},
+    {30, 26, '^', 'u', 0},
+    {35, 26, '^', 'u', 0},
+    {40, 26, '^', 'u', 0}
 };
 
 Level_Layout Level2[100] =
@@ -771,6 +774,7 @@ Level_Layout* ALL_LEVELS[] =
 
 
 float player_y = 25;
+float camera_x = 0;
 float camera_y = 0;
 
 void LEVEL()
@@ -779,7 +783,7 @@ void LEVEL()
 
     for (int i = 0; i < Level_Stats[level][2]; i++)
     {
-        int x = ALL_LEVELS[level][i].x;
+        int x = ALL_LEVELS[level][i].x - camera_x;
         int y = ALL_LEVELS[level][i].y - camera_y;
         char object = ALL_LEVELS[level][i].object;
         char direction = ALL_LEVELS[level][i].direction;
@@ -982,8 +986,7 @@ void LEVEL()
 float velocity = 0;
 float gravity = 0.05;
 float jump_velocity = -1.1;
-float max_height = 30;
-float camera_x = 0;
+float printable = 0;
 float last_player_y = 15;
 int Y = 0;
 
@@ -993,16 +996,22 @@ void PLAYER()
     {
         last_player_y = player_y;
 
-        if (player_y < 24 && velocity >= 0)
-        {
-            is_on_floor = true;
-            velocity = 0;
-        }
+        // if (player_y < 24 && velocity >= 0)
+        // {
+        //     is_on_floor = true;
+        //     velocity = 0;
+        // }
 
         if (!is_on_floor)
         {
             velocity += gravity;
             player_y += velocity;
+            printable += 1;
+        }
+
+        if (is_on_floor)
+        {
+            printable = 0;
         }
 
         if (key_states[1][1] && is_on_floor)
@@ -1045,12 +1054,14 @@ void PLAYER()
 
         camera_y = player_y - 20;
 
-        if (max_height > player_y)
-        {
-            max_height = player_y;
-        }
-        u8g2_DrawStr_INT(&display, 0, 6, 26-max_height, false, false);
+        // if (max_height > player_y)
+        // {
+        //     max_height = player_y;
+        // }
+        u8g2_DrawStr_INT(&display, 0, 6, printable, false, false);
     }
+
+    camera_x += 0.2;
 }   
 
 void MAIN_MENU()

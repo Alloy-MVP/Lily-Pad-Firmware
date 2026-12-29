@@ -9,6 +9,7 @@
 # include "tusb.h"
 # include "bsp/board_api.h"
 # include <cstring>
+# include "pico/multicore.h"
 
 u8g2_t display;
 
@@ -502,6 +503,7 @@ void PINS_SETUP()
 
 void KEY_UPDATES()
 {
+    TPS++;
     for (int i = 0; i < 6; i++)
     {
         key_codes[i] = 0;
@@ -777,12 +779,10 @@ Level_Layout* ALL_LEVELS[] =
 
 float player_y = 25;
 float camera_x = 0;
-float camera_y = 0;
+float camera_y = 6;
 
 void LEVEL()
 {
-    u8g2_DrawFrame(&display, 5, player_y - camera_y, 5, 5);
-
     for (int i = 0; i < Level_Stats[level][2]; i++)
     {
         int x = ALL_LEVELS[level][i].x - camera_x;
@@ -986,8 +986,8 @@ void LEVEL()
 }
 
 float velocity = 0;
-float gravity = 0.14;
-float jump_velocity = -1.86;
+float gravity = 0.01;
+float jump_velocity = -0.5;
 int airtime_frames = 0;
 int frames = 0;
 int max_height = 26;
@@ -996,6 +996,7 @@ int Y = 0;
 
 void PLAYER()
 {
+    u8g2_DrawFrame(&display, 5, player_y - camera_y, 5, 5);
     u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
     u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
@@ -1274,6 +1275,12 @@ void mode_change()
             else if (KEYS_PRESSED_ARRAY[i] == 7 && GD_menu)
             {
                 GD_menu = false;
+                player_y = 25;
+                camera_x = 0;
+                is_on_floor = false;
+                dead = false;
+                airtime_frames = 0;
+                frames = 0;
             }
         }
     }
@@ -1283,7 +1290,6 @@ void PHYSICS()
 {
     if (level != 0)
     {
-        TPS++;
         last_player_y = player_y;
         colliding = false;
 
@@ -1356,18 +1362,44 @@ void PHYSICS()
             colliding = false;
         }
 
-        camera_y = player_y - 20;
-
         if (max_height > player_y)
         {
             max_height = player_y;
         }
-    }
 
-    if (!dead)
+        if (!dead)
+        {
+            camera_x += 0.2165;
+            frames++;
+        }
+    }
+}
+
+void CORE_1()
+{
+    double delta_time = 1.0 / 240.0;
+    double start_time = time_us_64() / 1000000.0;
+    double accumulator = 0.0;
+
+    while (true)
     {
-        camera_x += 0.2165;
-        frames++;
+
+        double new_time = time_us_64() / 1000000.0;
+        double frame_time = new_time - start_time;
+
+        if (frame_time > 0.25)
+        {
+            frame_time = 0.25;
+        }
+        start_time = new_time;
+        accumulator += frame_time;
+
+        while (accumulator >= delta_time)
+        {
+            KEY_UPDATES();
+            PHYSICS();
+            accumulator -= delta_time;
+        }
     }
 }
 
@@ -1398,9 +1430,7 @@ int main()
 
     uint64_t previous_time = time_us_64();
 
-    double delta_time = 1.0 / 240.0;
-    double start_time = time_us_64() / 1000000.0;
-    double accumulator = 0.0;
+    multicore_launch_core1(CORE_1);
 
     while (true)
     {
@@ -1408,33 +1438,11 @@ int main()
 
         u8g2_ClearBuffer(&display);
 
-        KEY_UPDATES();
         if (!KEYS_HELD() && !keys_released)
         {
             keys_released = true;
         }
         KEYS_PRESSED();
-
-
-        double new_time = time_us_64() / 1000000.0;
-        double frame_time = new_time - start_time;
-
-        if (frame_time > 0.25)
-        {
-            frame_time = 0.25;
-        }
-        start_time = new_time;
-        accumulator += frame_time;
-
-        while (accumulator >= delta_time)
-        {
-            if (mode == gd && !GD_menu)
-            {
-                PHYSICS();
-            }
-            accumulator -= delta_time;
-        }
-
 
         mode_change();
 

@@ -54,7 +54,8 @@ pico_enable_stdio_usb(c_firmware 0)
 
 # Add the standard library to the build
 target_link_libraries(c_firmware
-        pico_stdlib)
+        pico_stdlib
+        pico_multicore)
 
 # Add the standard include files to the build
 target_include_directories(c_firmware PRIVATE

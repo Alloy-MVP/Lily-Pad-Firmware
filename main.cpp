@@ -565,11 +565,6 @@ bool KEYS_CHANGED()
 
 void KEYS_PRESSED()
 {
-    for (int i = 0; i < 7; i++)
-    {
-        KEYS_PRESSED_ARRAY[i] = 0;
-    }
-
     for (int row = 0; row < 3; ++row)
     {
         for (int column = 0; column < 3; ++column)
@@ -1284,6 +1279,11 @@ void mode_change()
             }
         }
     }
+
+    for (int i = 0; i < 7; i++)
+    {
+        KEYS_PRESSED_ARRAY[i] = 0;
+    }
 }
 
 void PHYSICS()
@@ -1397,6 +1397,7 @@ void CORE_1()
         while (accumulator >= delta_time)
         {
             KEY_UPDATES();
+            KEYS_PRESSED();
             PHYSICS();
             accumulator -= delta_time;
         }
@@ -1442,9 +1443,9 @@ int main()
         {
             keys_released = true;
         }
-        KEYS_PRESSED();
 
         mode_change();
+
 
         if (tud_hid_ready() && KEYS_CHANGED() && !usb_keyboard_disabled && keys_released)
         {

@@ -745,12 +745,12 @@ Level_Layout Test[100] =
 
 Level_Layout Level1[100] =
 {
-    {0, 31, '_', '\0', 100},
-    {30, 26, '#', '\0', 0},
-    {50, 21, '#', '\0', 0},
-    {70, 16, '#', '\0', 0},
-    {75, 16, '#', '\0', 0},
-    {35, 26, '^', 'u', 0}
+    {50, 31, '_', '\0', 100},
+    {80, 26, '#', '\0', 0},
+    {100, 21, '#', '\0', 0},
+    {120, 16, '#', '\0', 0},
+    {125, 16, '#', '\0', 0},
+    {85, 26, '^', 'u', 0}
     // {30, 26, '^', 'u', 0},
     // {35, 26, '^', 'u', 0},
     // {40, 26, '^', 'u', 0},
@@ -789,169 +789,171 @@ void LEVEL()
         char object = ALL_LEVELS[level][i].object;
         char direction = ALL_LEVELS[level][i].direction;
         int length = ALL_LEVELS[level][i].length;
-
-        if (object == '_')
+        
+        if (!(x < 0) && x < 130)
         {
-            u8g2_DrawHLine(&display, x, y, length);
-        }
-
-        else if (object == '^')
-        {
-            if (direction == 'u')
+            if (object == '_')
             {
-                u8g2_DrawHLine(&display, x, y+4, 5);
-                u8g2_DrawLine(&display, x, y+4, x+2, y);
-                u8g2_DrawLine(&display, x+2, y, x+4, y+4);
+                u8g2_DrawHLine(&display, x, y, length);
             }
 
-            else if (direction == 'd')
+            else if (object == '^')
             {
-                u8g2_DrawHLine(&display, x, y, 5);
-                u8g2_DrawLine(&display, x+1, y, x+2, y+4);
-                u8g2_DrawLine(&display, x+2, y+4, x+3, y);
+                if (direction == 'u')
+                {
+                    u8g2_DrawHLine(&display, x, y+4, 5);
+                    u8g2_DrawLine(&display, x, y+4, x+2, y);
+                    u8g2_DrawLine(&display, x+2, y, x+4, y+4);
+                }
+
+                else if (direction == 'd')
+                {
+                    u8g2_DrawHLine(&display, x, y, 5);
+                    u8g2_DrawLine(&display, x+1, y, x+2, y+4);
+                    u8g2_DrawLine(&display, x+2, y+4, x+3, y);
+                }
+
+                else if (direction == 'l')
+                {
+                    u8g2_DrawVLine(&display, x+4, y, 5);
+                    u8g2_DrawLine(&display, x+4, y, x, y+2);
+                    u8g2_DrawLine(&display, x, y+2, x+4, y+4);
+                }
+
+                else if (direction == 'r')
+                {
+                    u8g2_DrawVLine(&display, x, y, 5);
+                    u8g2_DrawLine(&display, x, y+1, x+4, y+2);
+                    u8g2_DrawLine(&display, x+4, y+2, x, y+3);
+                }
             }
 
-            else if (direction == 'l')
+            else if (object == '*')
             {
-                u8g2_DrawVLine(&display, x+4, y, 5);
-                u8g2_DrawLine(&display, x+4, y, x, y+2);
-                u8g2_DrawLine(&display, x, y+2, x+4, y+4);
+                if (direction == 'u')
+                {
+                    u8g2_DrawHLine(&display, x, y+4, 5);
+                    u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+                    u8g2_DrawLine(&display, x+2, y+2, x+4, y+4);
+                }
+
+                else if (direction == 'd')
+                {
+                    u8g2_DrawHLine(&display, x, y, 5);
+                    u8g2_DrawLine(&display, x, y, x+2, y+2);
+                    u8g2_DrawLine(&display, x+2, y+2, x+4, y);
+                }
+
+                else if (direction == 'l')
+                {
+                    u8g2_DrawVLine(&display, x+4, y, 5);
+                    u8g2_DrawLine(&display, x+4, y, x+2, y+2);
+                    u8g2_DrawLine(&display, x+2, y+2, x+4, y+4);
+                }
+
+                else if (direction == 'r')
+                {
+                    u8g2_DrawVLine(&display, x, y, 5);
+                    u8g2_DrawLine(&display, x, y, x+2, y+2);
+                    u8g2_DrawLine(&display, x+2, y+2, x, y+4);
+                }
             }
 
-            else if (direction == 'r')
+            else if (object == '#')
             {
-                u8g2_DrawVLine(&display, x, y, 5);
-                u8g2_DrawLine(&display, x, y+1, x+4, y+2);
-                u8g2_DrawLine(&display, x+4, y+2, x, y+3);
+                u8g2_DrawBox(&display, x, y, 5, 5);
             }
-        }
 
-        else if (object == '*')
-        {
-            if (direction == 'u')
+            else if (object == '<')
             {
-                u8g2_DrawHLine(&display, x, y+4, 5);
+                u8g2_DrawLine(&display, x+2, y, x, y+2);
+                u8g2_DrawLine(&display, x+2, y+4, x, y+2);
+            }
+
+            else if (object == '>' && length == 1)
+            {
+                u8g2_DrawLine(&display, x, y, x+2, y+2);
                 u8g2_DrawLine(&display, x, y+4, x+2, y+2);
-                u8g2_DrawLine(&display, x+2, y+2, x+4, y+4);
             }
 
-            else if (direction == 'd')
+            else if (object == '>' && length == 2)
             {
-                u8g2_DrawHLine(&display, x, y, 5);
                 u8g2_DrawLine(&display, x, y, x+2, y+2);
-                u8g2_DrawLine(&display, x+2, y+2, x+4, y);
+                u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+                u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+                u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
             }
 
-            else if (direction == 'l')
+            else if (object == '>' && length == 3)
             {
-                u8g2_DrawVLine(&display, x+4, y, 5);
-                u8g2_DrawLine(&display, x+4, y, x+2, y+2);
-                u8g2_DrawLine(&display, x+2, y+2, x+4, y+4);
-            }
-
-            else if (direction == 'r')
-            {
-                u8g2_DrawVLine(&display, x, y, 5);
                 u8g2_DrawLine(&display, x, y, x+2, y+2);
-                u8g2_DrawLine(&display, x+2, y+2, x, y+4);
+                u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+                u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+                u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
+                u8g2_DrawLine(&display, x+6, y, x+8, y+2);
+                u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
             }
-        }
 
-        else if (object == '#')
-        {
-            u8g2_DrawBox(&display, x, y, 5, 5);
-        }
-
-        else if (object == '<')
-        {
-            u8g2_DrawLine(&display, x+2, y, x, y+2);
-            u8g2_DrawLine(&display, x+2, y+4, x, y+2);
-        }
-
-        else if (object == '>' && length == 1)
-        {
-            u8g2_DrawLine(&display, x, y, x+2, y+2);
-            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
-        }
-
-        else if (object == '>' && length == 2)
-        {
-            u8g2_DrawLine(&display, x, y, x+2, y+2);
-            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
-            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
-            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
-        }
-
-        else if (object == '>' && length == 3)
-        {
-            u8g2_DrawLine(&display, x, y, x+2, y+2);
-            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
-            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
-            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
-            u8g2_DrawLine(&display, x+6, y, x+8, y+2);
-            u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
-        }
-
-        else if (object == '>' && length == 4)
-        {
-            u8g2_DrawLine(&display, x, y, x+2, y+2);
-            u8g2_DrawLine(&display, x, y+4, x+2, y+2);
-            u8g2_DrawLine(&display, x+3, y, x+5, y+2);
-            u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
-            u8g2_DrawLine(&display, x+6, y, x+8, y+2);
-            u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
-            u8g2_DrawLine(&display, x+9, y, x+11, y+2);
-            u8g2_DrawLine(&display, x+9, y+4, x+11, y+2);
-        }
-
-        else if (object == 'p')
-        {
-            if (direction == 'u')
+            else if (object == '>' && length == 4)
             {
-                u8g2_DrawHLine(&display, x, y+4, 5);
-                u8g2_DrawHLine(&display, x+1, y+3, 3);
+                u8g2_DrawLine(&display, x, y, x+2, y+2);
+                u8g2_DrawLine(&display, x, y+4, x+2, y+2);
+                u8g2_DrawLine(&display, x+3, y, x+5, y+2);
+                u8g2_DrawLine(&display, x+3, y+4, x+5, y+2);
+                u8g2_DrawLine(&display, x+6, y, x+8, y+2);
+                u8g2_DrawLine(&display, x+6, y+4, x+8, y+2);
+                u8g2_DrawLine(&display, x+9, y, x+11, y+2);
+                u8g2_DrawLine(&display, x+9, y+4, x+11, y+2);
             }
 
-            else if (direction == 'd')
+            else if (object == 'p')
             {
-                u8g2_DrawHLine(&display, x, y, 5);
-                u8g2_DrawHLine(&display, x+1, y+1, 3);
+                if (direction == 'u')
+                {
+                    u8g2_DrawHLine(&display, x, y+4, 5);
+                    u8g2_DrawHLine(&display, x+1, y+3, 3);
+                }
+
+                else if (direction == 'd')
+                {
+                    u8g2_DrawHLine(&display, x, y, 5);
+                    u8g2_DrawHLine(&display, x+1, y+1, 3);
+                }
+                
+                else if (direction == 'l')
+                {
+                    u8g2_DrawVLine(&display, x+4, y, 5);
+                    u8g2_DrawVLine(&display, x+3, y+1, 3);
+                }
+
+                else if (direction == 'r')
+                {
+                    u8g2_DrawVLine(&display, x, y, 5);
+                    u8g2_DrawVLine(&display, x+1, y+1, 3);
+                }
             }
-            
-            else if (direction == 'l')
+
+            else if (object == 'o')
             {
-                u8g2_DrawVLine(&display, x+4, y, 5);
-                u8g2_DrawVLine(&display, x+3, y+1, 3);
+                u8g2_DrawCircle(&display, x+2, y+2, 2, U8G2_DRAW_ALL);
+                u8g2_DrawPixel(&display, x+2, y+2);
             }
 
-            else if (direction == 'r')
+            else if (object == 'O')
             {
-                u8g2_DrawVLine(&display, x, y, 5);
-                u8g2_DrawVLine(&display, x+1, y+1, 3);
+                if (direction == 'l')
+                {
+                    u8g2_DrawEllipse(&display, x+2, y+5, 2, 4, U8G2_DRAW_ALL);
+                }
+
+                else if (direction == 'u')
+                {
+                    u8g2_DrawEllipse(&display, x+5, y+2, 4, 2, U8G2_DRAW_ALL);
+                }
             }
-        }
 
-        else if (object == 'o')
-        {
-            u8g2_DrawCircle(&display, x+2, y+2, 2, U8G2_DRAW_ALL);
-            u8g2_DrawPixel(&display, x+2, y+2);
-        }
-
-        else if (object == 'O')
-        {
-            if (direction == 'l')
+            else if (object == 'd')
             {
-                u8g2_DrawEllipse(&display, x+2, y+5, 2, 4, U8G2_DRAW_ALL);
-            }
-
-            else if (direction == 'u')
-            {
-                u8g2_DrawEllipse(&display, x+5, y+2, 4, 2, U8G2_DRAW_ALL);
-            }
-        }
-
-        else if (object == 'd')
-        {
             u8g2_DrawDisc(&display, x+2, y+2, 2, U8G2_DRAW_ALL);
             u8g2_SetDrawColor(&display, 0);
 
@@ -980,6 +982,7 @@ void LEVEL()
             }
 
             u8g2_SetDrawColor(&display, 1);
+            }
         }
     }
 }
@@ -995,7 +998,7 @@ float last_player_x = 5;
 
 void PLAYER()
 {
-    u8g2_DrawFrame(&display, 5, player_y - camera_y, 5, 5);
+    u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
     u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
     u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
@@ -1295,7 +1298,7 @@ void PHYSICS()
     if (level != 0)
     {
         last_player_y = player_y;
-        last_player_x = camera_x + 5;
+        last_player_x = camera_x + 50;
         colliding = false;
         int Y = 0;
 
@@ -1339,7 +1342,7 @@ void PHYSICS()
             frames++;
         }
 
-        player_x = camera_x + 5;
+        player_x = camera_x + 50;
         is_on_floor = false;
 
         for (int i = 0; i < Level_Stats[level][2]; i++)

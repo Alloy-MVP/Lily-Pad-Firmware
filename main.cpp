@@ -113,7 +113,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 6},
+    {10, 0, 4},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -746,14 +746,13 @@ Level_Layout Test[100] =
 Level_Layout Level1[100] =
 {
     {50, 31, '_', '\0', 100},
-    {80, 26, '#', '\0', 0},
-    {100, 21, '#', '\0', 0},
-    {120, 16, '#', '\0', 0},
-    {125, 16, '#', '\0', 0},
-    {85, 26, '^', 'u', 0}
-    // {30, 26, '^', 'u', 0},
-    // {35, 26, '^', 'u', 0},
-    // {40, 26, '^', 'u', 0},
+    // {80, 26, '#', '\0', 0},
+    // {100, 21, '#', '\0', 0},
+    // {120, 16, '#', '\0', 0},
+    // {125, 16, '#', '\0', 0},
+    {80, 26, '^', 'u', 0},
+    {85, 26, '^', 'u', 0},
+    {90, 26, '^', 'u', 0},
 };
 
 Level_Layout Level2[100] =
@@ -1005,6 +1004,29 @@ void PLAYER()
     u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
 }
 
+void TRAJECTORY()
+{
+    float t_y = player_y;
+    float t_velocity;
+    
+    if (is_on_floor)
+    {
+        t_velocity = jump_velocity;
+    }
+    else
+    {
+        t_velocity = velocity;
+    }
+
+    for (int i = 0; i < 105; i++)
+    {
+        t_velocity += gravity;
+        t_y += t_velocity;
+
+        u8g2_DrawPixel(&display, 52 + (i * 0.2165), t_y - camera_y);
+    }
+}
+
 void MAIN_MENU()
 {
     // u8g2_ClearBuffer(&display);
@@ -1156,6 +1178,7 @@ void GD()
 
     else
     {
+        TRAJECTORY();
         PLAYER();
         LEVEL();
     }
@@ -1446,6 +1469,7 @@ void PHYSICS()
             is_on_floor = true;
             velocity = 0;
             player_y = Y - 5;
+            camera_y = player_y - 26;
             colliding = false;
         }
 

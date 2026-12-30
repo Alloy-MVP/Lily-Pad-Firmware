@@ -113,7 +113,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 4},
+    {10, 0, 5},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -750,7 +750,8 @@ Level_Layout Level1[100] =
     {11, 21, '#', '\0', 0},
     // {30, 26, '^', 'u', 0},
     // {35, 26, '^', 'u', 0},
-    {40, 26, '^', 'u', 0}
+    {40, 26, '^', 'u', 0},
+    {70, 28, '_', '\0', 5}
 };
 
 Level_Layout Level2[100] =
@@ -773,6 +774,7 @@ Level_Layout* ALL_LEVELS[] =
 
 
 float player_y = 25;
+float player_x = 5;
 float camera_x = 0;
 float camera_y = 6;
 
@@ -987,6 +989,7 @@ int airtime_frames = 0;
 int frames = 0;
 int max_height = 26;
 float last_player_y = 15;
+float last_player_x = 5;
 int Y = 0;
 
 void PLAYER()
@@ -1291,6 +1294,7 @@ void PHYSICS()
     if (level != 0)
     {
         last_player_y = player_y;
+        last_player_x = camera_x + 5;
         colliding = false;
 
         // if (player_y < 24 && velocity >= 0)
@@ -1327,6 +1331,15 @@ void PHYSICS()
             frames = 0;
         }
 
+        if (!dead)
+        {
+            camera_x += 0.2165;
+            frames++;
+        }
+
+        player_x = camera_x + 5;
+        is_on_floor = false;
+
         for (int i = 0; i < Level_Stats[level][2]; i++)
         {
             int x = ALL_LEVELS[level][i].x;
@@ -1337,10 +1350,41 @@ void PHYSICS()
 
             if (object == '_')
             {
-                if (5 + camera_x < x + length && x < 10 + camera_x && player_y+5 > y && y+5 > player_y && velocity > 0)
+                if (
+                    player_x < x + length &&
+                    x < player_x + 5 &&
+                    player_y < y + 1 &&
+                    y < player_y + 5
+                )
                 {
-                    colliding = true;
-                    Y = y;
+
+                    if (player_x < x + length && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 > y)
+                    {
+                        // colliding from top
+                        colliding = true;
+                        Y = y;
+                    }
+
+                    else if (player_x < x + length && player_x + 5 > x && last_player_y >= y + 1 && player_y < y + 1)
+                    {
+                        // colliding from bottom
+                        dead = true;
+                        colliding = true;
+                    }
+
+                    else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 1)
+                    {
+                        // colliding from left
+                        dead = true;
+                        colliding = true;
+                    }
+
+                    else if (last_player_x > x + length && player_x < x + length && player_y + 5 > y && player_y < y + 1)
+                    {
+                        // colliding from right
+                        dead = true;
+                        colliding = true;
+                    }
                 }
             }
 
@@ -1365,12 +1409,6 @@ void PHYSICS()
         if (max_height > player_y)
         {
             max_height = player_y;
-        }
-
-        if (!dead)
-        {
-            camera_x += 0.2165;
-            frames++;
         }
     }
 }

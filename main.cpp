@@ -994,6 +994,7 @@ int frames = 0;
 int max_height = 26;
 float last_player_y = 15;
 float last_player_x = 5;
+bool t_colliding = false;
 
 void PLAYER()
 {
@@ -1007,7 +1008,9 @@ void PLAYER()
 void TRAJECTORY()
 {
     float t_y = player_y;
+    float t_x = player_x;
     float t_velocity;
+    t_colliding = false;
     
     if (is_on_floor)
     {
@@ -1022,8 +1025,36 @@ void TRAJECTORY()
     {
         t_velocity += gravity;
         t_y += t_velocity;
+        t_x += 0.2165;
 
-        u8g2_DrawPixel(&display, 52 + (i * 0.2165), t_y - camera_y);
+        for (int z = 0; z < Level_Stats[level][2]; z++)
+        {
+            int x = ALL_LEVELS[level][z].x;
+            int y = ALL_LEVELS[level][z].y;
+            char object = ALL_LEVELS[level][z].object;
+
+            if (
+                object == '^' &&
+                x + 1 < t_x + 5 &&
+                t_x < x + 4 &&
+                y + 2 < t_y + 5 &&
+                t_y < y + 5
+            )
+            {
+                t_colliding = true;
+                break;
+            }
+        }
+
+        if (!t_colliding)
+        {
+            u8g2_DrawPixel(&display, t_x - camera_x, t_y - camera_y);
+        }
+
+        if (t_colliding)
+        {
+            break;
+        }
     }
 }
 
@@ -1583,6 +1614,7 @@ int main()
         
         u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false, false);
         u8g2_DrawStr_INT(&display, 90, 6, Display_TPS, false, false);
+        u8g2_DrawStr_INT(&display, 0, 13, t_colliding, false, false);
         u8g2_SendBuffer(&display);
 
         FPS++;

@@ -113,7 +113,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 4},
+    {10, 0, 5},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -750,9 +750,10 @@ Level_Layout Level1[100] =
     // {100, 21, '#', '\0', 0},
     // {120, 16, '#', '\0', 0},
     // {125, 16, '#', '\0', 0},
+    {72, 20, '^', 'd', 0},
     {80, 26, '^', 'u', 0},
     {85, 26, '^', 'u', 0},
-    {90, 26, '^', 'u', 0},
+    {91, 27, '^', 'u', 0},
 };
 
 Level_Layout Level2[100] =
@@ -1033,17 +1034,21 @@ void TRAJECTORY()
             int x = ALL_LEVELS[level][z].x;
             int y = ALL_LEVELS[level][z].y;
             char object = ALL_LEVELS[level][z].object;
+            char direction = ALL_LEVELS[level][z].direction;
 
-            if (
-                object == '^' &&
-                x + 1 < t_x + 5 &&
-                t_x < x + 4 &&
-                y + 2 < t_y + 5 &&
-                t_y < y + 5
-            )
+            if (object == '^')
             {
-                t_colliding = true;
-                break;
+                if (direction == 'u' && x + 1 < t_x + 5 && t_x < x + 4 && y + 2 < t_y + 5 && t_y < y + 5)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'd' && x + 1 < t_x + 5 && t_x < x + 4 && y < t_y + 5 && t_y < y + 3)
+                {
+                    t_colliding = true;
+                    break;
+                }
             }
         }
 
@@ -1461,7 +1466,13 @@ void PHYSICS()
 
             else if (object == '^')
             {
-                if (player_x < x + 4 && x + 1 < player_x + 5 && y + 2 < player_y + 5 && player_y < y + 5)
+                if (direction == 'u' && player_x < x + 4 && x + 1 < player_x + 5 && y + 2 < player_y + 5 && player_y < y + 5)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'd' && x + 1 < player_x + 5 && player_x < x + 4 && y < player_y + 5 && player_y < y + 3)
                 {
                     dead = true;
                     colliding = true;

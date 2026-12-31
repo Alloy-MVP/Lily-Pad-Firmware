@@ -745,7 +745,7 @@ Level_Layout Test[100] =
 
 Level_Layout Level1[100] =
 {
-    {50, 31, '_', '\0', 100},
+    {50, 31, '_', '\0', 200},
     // {80, 26, '#', '\0', 0},
     // {100, 21, '#', '\0', 0},
     // {120, 16, '#', '\0', 0},
@@ -991,18 +991,19 @@ float gravity = 0.01;
 float jump_velocity = -0.5;
 int airtime_frames = 0;
 int frames = 0;
-int max_height = 26;
+// int max_height = 26;
 float last_player_y = 15;
 float last_player_x = 5;
 bool t_colliding = false;
+int frame_window = -1;
 
 void PLAYER()
 {
     u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
     u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
-    u8g2_DrawStr_INT(&display, 40, 6, player_y, false, false);
-    u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
+    u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
+    // u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
 }
 
 void TRAJECTORY()
@@ -1337,6 +1338,7 @@ void mode_change()
                 dead = false;
                 airtime_frames = 0;
                 frames = 0;
+                frame_window = -1;
             }
         }
     }
@@ -1388,12 +1390,23 @@ void PHYSICS()
             dead = false;
             airtime_frames = 0;
             frames = 0;
+            frame_window = -1;
         }
 
         if (!dead)
         {
             camera_x += 0.2165;
             frames++;
+
+            if (t_colliding && frame_window == -1)
+            {
+                frame_window = 0;
+            }
+
+            else if (frame_window >= 0 && !t_colliding)
+            {
+                frame_window++;
+            }
         }
 
         player_x = camera_x + 50;
@@ -1504,10 +1517,10 @@ void PHYSICS()
             colliding = false;
         }
 
-        if (max_height > player_y)
-        {
-            max_height = player_y;
-        }
+        // if (max_height > player_y)
+        // {
+        //     max_height = player_y;
+        // }
     }
 }
 
@@ -1536,6 +1549,7 @@ void CORE_1()
             KEYS_PRESSED();
             if (mode == gd && !GD_menu)
             {
+                TRAJECTORY();
                 PHYSICS();
             }
             accumulator -= delta_time;

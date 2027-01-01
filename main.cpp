@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 8}
+    {30, 0, 9}
 };
 
 char Level_Names[4][20] =
@@ -745,34 +745,34 @@ Level_Layout Test[100] =
 
 Level_Layout Level1[100] =
 {
-    {50, 31, '_', '\0', 200},
+    {50, 131, '_', 'u', 200},
     // {80, 26, '#', '\0', 0},
     // {100, 21, '#', '\0', 0},
     // {120, 16, '#', '\0', 0},
     // {125, 16, '#', '\0', 0},
-    {72, 20, '^', 'd', 0},
-    {80, 26, '^', 'u', 0},
-    {85, 26, '^', 'u', 0},
-    {91, 27, '^', 'u', 0},
-    {130, 26, '^', 'u', 0},
-    {135, 26, '^', 'u', 0},
-    {140, 26, '^', 'u', 0},
+    {72, 120, '^', 'd', 0},
+    {80, 126, '^', 'u', 0},
+    {85, 126, '^', 'u', 0},
+    {91, 127, '^', 'u', 0},
+    {130, 126, '^', 'u', 0},
+    {135, 126, '^', 'u', 0},
+    {140, 126, '^', 'u', 0},
 };
 
 Level_Layout Level2[100] =
 {
-    {50, 31, '_', '\0', 200},
-    {80, 26, '^', 'l', 0},
-    {85, 26, '^', 'r', 0},
-    {120, 26, '*', 'u', 0},
-    {125, 26, '*', 'u', 0},
-    {130, 26, '*', 'u', 0}
+    {50, 131, '_', 'u', 200},
+    {80, 126, '^', 'l', 0},
+    {85, 126, '^', 'r', 0},
+    {120, 126, '*', 'u', 0},
+    {125, 126, '*', 'u', 0},
+    {130, 126, '*', 'u', 0}
 };
 
 Level_Layout Level3[100] =
 {
-    {50, 31, '_', 'u', 200},
-    {50, 0, '_', 'd', 70},
+    {50, 131, '_', 'u', 200},
+    {50, 100, '_', 'd', 70},
     // {50, 0, '#', 'd', 0},
     // {55, 0, '#', 'd', 0},
     // {60, 0, '#', 'd', 0},
@@ -787,12 +787,13 @@ Level_Layout Level3[100] =
     // {105, 0, '#', 'd', 0},
     // {110, 0, '#', 'd', 0},
     // {115, 0, '#', 'd', 0},
-    {130, -10, '#', 'd', 0},
-    {145, -20, '#', 'd', 0},
-    {160, -30, '#', 'd', 0},
-    {90, 5, '*', 'd', '0'},
-    {95, 5, '*', 'd', '0'},
-    {100, 5, '*', 'd', '0'}
+    {130, 90, '#', 'd', 0},
+    {145, 80, '#', 'd', 0},
+    {160, 70, '#', 'd', 0},
+    {90, 105, '*', 'd', 0},
+    {95, 105, '*', 'd', 0},
+    {100, 105, '*', 'd', 0},
+    {80, 121, 'O', 'l', 0}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -804,7 +805,7 @@ Level_Layout* ALL_LEVELS[] =
 };
 
 
-float player_y = 25;
+float player_y = 125;
 float player_x = 5;
 float camera_x = 0;
 float camera_y = 6;
@@ -1035,6 +1036,8 @@ float last_player_x = 5;
 bool t_colliding = false;
 int frame_window = -1;
 float camera_speed = 0.2165;
+bool reversed_gravity = false;
+int frame_delay = 0;
 
 void PLAYER()
 {
@@ -1418,7 +1421,7 @@ void mode_change()
             else if (KEYS_PRESSED_ARRAY[i] == 7 && GD_menu)
             {
                 GD_menu = false;
-                player_y = 25;
+                player_y = 125;
                 camera_x = 0;
                 camera_y = 6;
                 is_on_floor = false;
@@ -1426,6 +1429,8 @@ void mode_change()
                 airtime_frames = 0;
                 frames = 0;
                 frame_window = -1;
+                reversed_gravity = false;
+                frame_delay = 0;
             }
         }
     }
@@ -1445,13 +1450,13 @@ void PHYSICS()
         colliding = false;
         int Y = 0;
 
-        if (level == 3)
+        if (reversed_gravity)
         {
             gravity = -0.01;
             jump_velocity = 0.5;
         }
 
-        else
+        else if (!reversed_gravity)
         {
             gravity = 0.01;
             jump_velocity = -0.5;
@@ -1483,7 +1488,7 @@ void PHYSICS()
 
         if (key_states[2][2])
         {
-            player_y = 25;
+            player_y = 125;
             camera_x = 0;
             camera_y = 6;
             is_on_floor = false;
@@ -1491,6 +1496,8 @@ void PHYSICS()
             airtime_frames = 0;
             frames = 0;
             frame_window = -1;
+            reversed_gravity = false;
+            frame_delay = 0;
         }
 
         if (!dead)
@@ -1707,10 +1714,19 @@ void PHYSICS()
                     }
                 }
             }
+
+            else if (object == 'O' && length == 0)
+            {
+                if (direction == 'l' && x < player_x + 5 && player_x < x + 5 && y < player_y + 5 && player_y < y + 9)
+                {
+                    reversed_gravity = true;
+                    frame_delay = 1;
+                }
+            }
         }
 
 
-        if (colliding && !dead)
+        if (colliding && !dead && frame_delay > 1)
         {
             is_on_floor = true;
             velocity = 0;
@@ -1730,6 +1746,8 @@ void PHYSICS()
                 airtime_frames = 0;
             }
         }
+
+        frame_delay++;
 
 
         int display_y = player_y - camera_y;

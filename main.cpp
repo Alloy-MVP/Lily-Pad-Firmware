@@ -899,7 +899,7 @@ Level_Layout Level3[500] =
     {220, 121, '>', '\0', 2},
     {270, 121, '>', '\0', 3},
     {320, 121, '>', '\0', 4},
-    {370, 121, '<', '\0', 0},
+    {370, 121, '>', '\0', 1},
     {400, 121, 'p', 'u', 0},
     {450, 121, 'p', 'u', 1},
     {500, 121, 'p', 'u', 2}
@@ -1758,6 +1758,55 @@ void PHYSICS()
                 else if (length == 4 && x < player_x + 5 && player_x < x + 12 && y < player_y + 5 && player_y < y + 5)
                 {
                     game_speed = 1.857;
+                }
+            }
+
+            else if (object == 'p')
+            {
+                if (direction == 'u' && x < player_x + 5 && player_x < x + 5 && y + 3 < player_y + 5 && player_y < y + 5)
+                {
+                    if (length == 0)
+                    {
+                        ;
+                    }
+
+                    else if (length == 1)
+                    {
+                        ;
+                    }
+
+                    else if (length == 2)
+                    {
+                        ;
+                    }
+
+                    else if (length == 3)
+                    {
+                        ;
+                    }
+                }
+
+                else if (direction == 'd' && x < player_x + 5 && player_x < x + 5 && y < player_y + 5 && player_y < y + 2)
+                {
+                    if (length == 0)
+                    {
+                        ;
+                    }
+
+                    else if (length == 1)
+                    {
+                        ;
+                    }
+
+                    else if (length == 2)
+                    {
+                        ;
+                    }
+
+                    else if (length == 3)
+                    {
+                        ;
+                    }
                 }
             }
         }

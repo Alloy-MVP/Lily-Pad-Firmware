@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 108}
+    {30, 0, 109}
 };
 
 char Level_Names[4][20] =
@@ -881,9 +881,10 @@ Level_Layout Level3[500] =
     // {100, 105, '*', 'd', 0},
     {80, 116, 'O', 'l', 0},
     {170, 75, 'O', 'l', 1},
-    {250, 121, '<', '\0', 0},
-    {300, 121, '^', 'u', 0},
-    {305, 121, '^', 'u', 0},
+    {220, 121, '>', '\0', 2},
+    {270, 121, '>', '\0', 3},
+    {320, 121, '>', '\0', 4},
+    {370, 121, '<', '\0', 0}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1521,7 +1522,7 @@ void mode_change()
                 frame_window = -1;
                 reversed_gravity = false;
                 velocity = 0;
-                game_speed = 1;
+                game_speed = 1.0;
             }
         }
     }
@@ -1589,7 +1590,7 @@ void PHYSICS()
             frame_window = -1;
             reversed_gravity = false;
             velocity = 0;
-            game_speed = 1;
+            game_speed = 1.0;
         }
 
         if (!dead)
@@ -1832,6 +1833,29 @@ void PHYSICS()
                 if (x < player_x + 5 && player_x < x + 3 && y < player_y + 5 && player_y < y + 5)
                 {
                     game_speed = 0.807;
+                }
+            }
+
+            else if (object == '>')
+            {
+                if (length == 1 && x < player_x + 5 && player_x < x + 3 && y < player_y + 5 && player_y < y + 5)
+                {
+                    game_speed = 1.0;
+                }
+
+                else if (length == 2 && x < player_x + 5 && player_x < x + 6 && y < player_y + 5 && player_y < y + 5)
+                {
+                    game_speed = 1.243;
+                }
+
+                else if (length == 3 && x < player_x + 5 && player_x < x + 9 && y < player_y + 5 && player_y < y + 5)
+                {
+                    game_speed = 1.502;
+                }
+
+                else if (length == 4 && x < player_x + 5 && player_x < x + 12 && y < player_y + 5 && player_y < y + 5)
+                {
+                    game_speed = 1.857;
                 }
             }
         }

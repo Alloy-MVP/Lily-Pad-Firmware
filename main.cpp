@@ -113,7 +113,7 @@ const uint8_t LOADOUT_5[3][3] =
 int Level_Stats[4][3] =
 {
     {50, 0, 26},
-    {10, 0, 5},
+    {10, 0, 8},
     {20, 0, 1},
     {30, 0, 1}
 };
@@ -754,6 +754,9 @@ Level_Layout Level1[100] =
     {80, 26, '^', 'u', 0},
     {85, 26, '^', 'u', 0},
     {91, 27, '^', 'u', 0},
+    {130, 26, '^', 'u', 0},
+    {135, 26, '^', 'u', 0},
+    {140, 26, '^', 'u', 0},
 };
 
 Level_Layout Level2[100] =
@@ -1215,7 +1218,6 @@ void GD()
 
     else
     {
-        TRAJECTORY();
         PLAYER();
         LEVEL();
     }
@@ -1519,6 +1521,7 @@ void PHYSICS()
             }
         }
 
+
         if (colliding && !dead)
         {
             is_on_floor = true;
@@ -1526,6 +1529,11 @@ void PHYSICS()
             player_y = Y - 5;
             camera_y = player_y - 26;
             colliding = false;
+            if (airtime_frames > 0)
+            {
+                frame_window = -1;
+                airtime_frames = 0;
+            }
         }
 
         // if (max_height > player_y)

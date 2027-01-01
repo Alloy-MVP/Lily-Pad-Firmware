@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 62}
+    {30, 0, 63}
 };
 
 char Level_Names[4][20] =
@@ -801,6 +801,7 @@ Level_Layout Level3[100] =
     {180, 126, '#', 'u', 0},
     {185, 126, '#', 'u', 0},
     {190, 126, '#', 'u', 0},
+    {195, 126, '#', 'u', 0},
     {200, 126, '#', 'u', 0},
     {205, 126, '#', 'u', 0},
     {210, 126, '#', 'u', 0},
@@ -1758,13 +1759,23 @@ void PHYSICS()
                 }
             }
 
-            else if (object == 'O' && length == 0)
+            else if (object == 'O')
             {
                 if (direction == 'l' && x < player_x + 5 && player_x < x + 5 && y < player_y + 5 && player_y < y + 9)
                 {
-                    reversed_gravity = true;
-                    velocity = 0;
-                    colliding = false;
+                    if (length == 0)
+                    {
+                        reversed_gravity = true;
+                        velocity = 0;
+                        colliding = false;
+                    }
+
+                    else if (length == 1)
+                    {
+                        reversed_gravity = false;
+                        velocity = 0;
+                        colliding = false;
+                    }
                 }
             }
         }

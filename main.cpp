@@ -1145,6 +1145,7 @@ float last_player_x = 5;
 float camera_speed = 0.2165;
 bool reversed_gravity = false;
 float game_speed = 1.0;
+bool pad_orb_impulse = false;
 
 void PLAYER()
 {
@@ -1765,17 +1766,29 @@ void PHYSICS()
             {
                 if (direction == 'u' && x < player_x + 5 && player_x < x + 5 && y + 3 < player_y + 5 && player_y < y + 5)
                 {
-                    if (length == 0)
+                    if (length == 0 && !pad_orb_impulse)
+                    {
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.465;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.465;
+                        }
+                    }
+
+                    else if (length == 1 && pad_orb_impulse)
                     {
                         ;
                     }
 
-                    else if (length == 1)
-                    {
-                        ;
-                    }
-
-                    else if (length == 2)
+                    else if (length == 2 && pad_orb_impulse)
                     {
                         ;
                     }
@@ -1807,6 +1820,11 @@ void PHYSICS()
                     {
                         ;
                     }
+                }
+
+                else
+                {
+                    pad_orb_impulse = false;
                 }
             }
         }

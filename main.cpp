@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 3}
+    {30, 0, 18}
 };
 
 char Level_Names[4][20] =
@@ -772,8 +772,23 @@ Level_Layout Level2[100] =
 Level_Layout Level3[100] =
 {
     {50, 31, '_', '\0', 200},
-    {80, 26, '#', 'u', 0},
-    {80, 21, '#', 'u', 0}
+    {50, 0, '#', 'd', 0},
+    {55, 0, '#', 'd', 0},
+    {60, 0, '#', 'd', 0},
+    {65, 0, '#', 'd', 0},
+    {70, 0, '#', 'd', 0},
+    {75, 0, '#', 'd', 0},
+    {80, 0, '#', 'd', 0},
+    {85, 0, '#', 'd', 0},
+    {90, 0, '#', 'd', 0},
+    {95, 0, '#', 'd', 0},
+    {100, 0, '#', 'd', 0},
+    {105, 0, '#', 'd', 0},
+    {110, 0, '#', 'd', 0},
+    {115, 0, '#', 'd', 0},
+    {130, -10, '#', 'd', 0},
+    {145, -20, '#', 'd', 0},
+    {160, -30, '#', 'd', 0}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1011,10 +1026,10 @@ int frame_window = -1;
 void PLAYER()
 {
     u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
-    u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
-    u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
-    u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
-    u8g2_DrawStr_INT(&display, 60, 6, t_colliding, false, false);
+    // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
+    // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
+    // u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
+    // u8g2_DrawStr_INT(&display, 60, 6, t_colliding, false, false);
 }
 
 void TRAJECTORY()
@@ -1102,46 +1117,6 @@ void TRAJECTORY()
                 {
                     t_colliding = true;
                     break;
-                }
-            }
-
-            else if (object == '#')
-            {
-                if (
-                    t_x < x + 5 &&
-                    x < t_x + 5 &&
-                    t_y < y + 5 &&
-                    y <= t_y + 5
-                )
-                {
-                    if (t_x < x + 5 && t_x + 5 > x && last_t_y+5 <= y && t_y + 5 >= y && t_velocity >= 0)
-                    {
-                        // colliding from top
-                        t_y = y - 5;
-                        t_velocity = 0;
-                        break;
-                    }
-
-                    else if (t_x < x + 5 && t_x + 5 > x && last_t_y >= y + 5 && t_y <= y + 5)
-                    {
-                        // colliding from bottom
-                        t_colliding = true;
-                        break;
-                    }
-
-                    else if (last_t_x + 5 <= x && t_x + 5 >= x && t_y + 5 > y && t_y < y + 5)
-                    {
-                        // colliding from left
-                        t_colliding = true;
-                        break;
-                    }
-
-                    else if (last_t_x >= x + 5 && t_x <= x + 5 && t_y + 5 > y && t_y < y + 5)
-                    {
-                        // colliding from right
-                        t_colliding = true;
-                        break;
-                    }
                 }
             }
         }
@@ -1432,6 +1407,7 @@ void mode_change()
                 GD_menu = false;
                 player_y = 25;
                 camera_x = 0;
+                camera_y = 6;
                 is_on_floor = false;
                 dead = false;
                 airtime_frames = 0;
@@ -1455,6 +1431,18 @@ void PHYSICS()
         last_player_x = camera_x + 50;
         colliding = false;
         int Y = 0;
+
+        if (level == 3)
+        {
+            gravity = -0.01;
+            jump_velocity = 0.5;
+        }
+
+        else
+        {
+            gravity = 0.01;
+            jump_velocity = -0.5;
+        }
 
         // if (player_y < 24 && velocity >= 0)
         // {
@@ -1484,6 +1472,7 @@ void PHYSICS()
         {
             player_y = 25;
             camera_x = 0;
+            camera_y = 6;
             is_on_floor = false;
             dead = false;
             airtime_frames = 0;
@@ -1620,18 +1609,34 @@ void PHYSICS()
                     y <= player_y + 5
                 )
                 {
-                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && velocity >= 0)
+                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y)
                     {
                         // colliding from top
-                        colliding = true;
-                        Y = y;
+                        if (direction == 'u')
+                        {
+                            colliding = true;
+                            Y = y;
+                        }
+                        else
+                        {
+                            dead = true;
+                            colliding = true;
+                        }
                     }
 
                     else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5)
                     {
                         // colliding from bottom
-                        dead = true;
-                        colliding = true;
+                        if (direction == 'd')
+                        {
+                            colliding = true;
+                            Y = y;
+                        }
+                        else
+                        {
+                            dead = true;
+                            colliding = true;
+                        }
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 5)
@@ -1656,7 +1661,14 @@ void PHYSICS()
         {
             is_on_floor = true;
             velocity = 0;
-            player_y = Y - 5;
+            if (gravity < 0)
+            {
+                player_y = Y + 5;
+            }
+            else if (gravity > 0)
+            {
+                player_y = Y - 5;
+            }
             // camera_y = player_y - 26;
             colliding = false;
             if (airtime_frames > 0)
@@ -1664,6 +1676,18 @@ void PHYSICS()
                 frame_window = -1;
                 airtime_frames = 0;
             }
+        }
+
+
+        int display_y = player_y - camera_y;
+
+        if (display_y < 4)
+        {
+            camera_y = player_y - 4;
+        }
+        else if (display_y > 28)
+        {
+            camera_y = player_y - 28;
         }
 
         // if (max_height > player_y)

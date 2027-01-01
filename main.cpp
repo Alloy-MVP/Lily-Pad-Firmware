@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 18}
+    {30, 0, 21}
 };
 
 char Level_Names[4][20] =
@@ -788,7 +788,10 @@ Level_Layout Level3[100] =
     {115, 0, '#', 'd', 0},
     {130, -10, '#', 'd', 0},
     {145, -20, '#', 'd', 0},
-    {160, -30, '#', 'd', 0}
+    {160, -30, '#', 'd', 0},
+    {90, 5, '*', 'd', '0'},
+    {95, 5, '*', 'd', '0'},
+    {100, 5, '*', 'd', '0'}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1022,14 +1025,15 @@ float last_player_y = 15;
 float last_player_x = 5;
 bool t_colliding = false;
 int frame_window = -1;
+float camera_speed = 0.2165;
 
 void PLAYER()
 {
     u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
-    // u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
-    // u8g2_DrawStr_INT(&display, 60, 6, t_colliding, false, false);
+    u8g2_DrawStr_INT(&display, 40, 26, frame_window, false, false);
+    u8g2_DrawStr_INT(&display, 60, 26, is_on_floor, false, false);
 }
 
 void TRAJECTORY()
@@ -1057,7 +1061,7 @@ void TRAJECTORY()
 
         t_velocity += gravity;
         t_y += t_velocity;
-        t_x += 0.2165;
+        t_x += camera_speed;
 
         for (int z = 0; z < Level_Stats[level][2]; z++)
         {
@@ -1482,7 +1486,7 @@ void PHYSICS()
 
         if (!dead)
         {
-            camera_x += 0.2165;
+            camera_x += camera_speed;
             frames++;
 
             if (t_colliding && frame_window == -1)
@@ -1605,7 +1609,7 @@ void PHYSICS()
                 if (
                     player_x < x + 5 &&
                     x < player_x + 5 &&
-                    player_y < y + 5 &&
+                    player_y <= y + 5 &&
                     y <= player_y + 5
                 )
                 {
@@ -1637,6 +1641,12 @@ void PHYSICS()
                             dead = true;
                             colliding = true;
                         }
+                    }
+
+                    else if (direction == 'd' && player_y == y + 5 && !(velocity > 0))
+                    {
+                        colliding = true;
+                        Y = y;
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 5)
@@ -1722,8 +1732,8 @@ void CORE_1()
             KEYS_PRESSED();
             if (mode == gd && !GD_menu)
             {
-                TRAJECTORY();
                 PHYSICS();
+                TRAJECTORY();
             }
             accumulator -= delta_time;
         }

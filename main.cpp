@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 9}
+    {30, 0, 6}
 };
 
 char Level_Names[4][20] =
@@ -790,9 +790,9 @@ Level_Layout Level3[100] =
     {130, 90, '#', 'd', 0},
     {145, 80, '#', 'd', 0},
     {160, 70, '#', 'd', 0},
-    {90, 105, '*', 'd', 0},
-    {95, 105, '*', 'd', 0},
-    {100, 105, '*', 'd', 0},
+    // {90, 105, '*', 'd', 0},
+    // {95, 105, '*', 'd', 0},
+    // {100, 105, '*', 'd', 0},
     {80, 121, 'O', 'l', 0}
 };
 
@@ -808,7 +808,7 @@ Level_Layout* ALL_LEVELS[] =
 float player_y = 125;
 float player_x = 5;
 float camera_x = 0;
-float camera_y = 6;
+float camera_y = player_y - 19;
 
 void LEVEL()
 {
@@ -1037,7 +1037,6 @@ bool t_colliding = false;
 int frame_window = -1;
 float camera_speed = 0.2165;
 bool reversed_gravity = false;
-int frame_delay = 0;
 
 void PLAYER()
 {
@@ -1423,14 +1422,14 @@ void mode_change()
                 GD_menu = false;
                 player_y = 125;
                 camera_x = 0;
-                camera_y = 6;
+                camera_y = player_y - 19;
                 is_on_floor = false;
                 dead = false;
                 airtime_frames = 0;
                 frames = 0;
                 frame_window = -1;
                 reversed_gravity = false;
-                frame_delay = 0;
+                velocity = 0;
             }
         }
     }
@@ -1490,14 +1489,14 @@ void PHYSICS()
         {
             player_y = 125;
             camera_x = 0;
-            camera_y = 6;
+            camera_y = player_y - 19;
             is_on_floor = false;
             dead = false;
             airtime_frames = 0;
             frames = 0;
             frame_window = -1;
             reversed_gravity = false;
-            frame_delay = 0;
+            velocity = 0;
         }
 
         if (!dead)
@@ -1536,7 +1535,7 @@ void PHYSICS()
                     y <= player_y + 5
                 )
                 {
-                    if (player_x < x + length && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && velocity >= 0)
+                    if (player_x < x + length && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && velocity >= 0 && !reversed_gravity)
                     {
                         // colliding from top
                         if (direction == 'u')
@@ -1551,7 +1550,7 @@ void PHYSICS()
                         }
                     }
 
-                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0))
+                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0) && !reversed_gravity)
                     {
                         colliding = true;
                         Y = y;
@@ -1657,7 +1656,7 @@ void PHYSICS()
                     y <= player_y + 5
                 )
                 {
-                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y)
+                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && !reversed_gravity)
                     {
                         // colliding from top
                         if (direction == 'u')
@@ -1672,7 +1671,7 @@ void PHYSICS()
                         }
                     }
 
-                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0))
+                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0) && !reversed_gravity)
                     {
                         colliding = true;
                         Y = y;
@@ -1720,21 +1719,21 @@ void PHYSICS()
                 if (direction == 'l' && x < player_x + 5 && player_x < x + 5 && y < player_y + 5 && player_y < y + 9)
                 {
                     reversed_gravity = true;
-                    frame_delay = 1;
+                    velocity = 0;
                 }
             }
         }
 
 
-        if (colliding && !dead && frame_delay > 1)
+        if (colliding && !dead)
         {
             is_on_floor = true;
             velocity = 0;
-            if (gravity < 0)
+            if (reversed_gravity)
             {
                 player_y = Y + 5;
             }
-            else if (gravity > 0)
+            else if (!reversed_gravity)
             {
                 player_y = Y - 5;
             }
@@ -1747,9 +1746,6 @@ void PHYSICS()
             }
         }
 
-        frame_delay++;
-
-
         int display_y = player_y - camera_y;
 
         if (display_y < 4)
@@ -1758,7 +1754,7 @@ void PHYSICS()
         }
         else if (display_y > 28)
         {
-            camera_y = player_y - 28;
+            camera_y = player_y - 19;
         }
 
         // if (max_height > player_y)

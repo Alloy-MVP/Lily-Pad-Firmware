@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 21}
+    {30, 0, 8}
 };
 
 char Level_Names[4][20] =
@@ -771,21 +771,22 @@ Level_Layout Level2[100] =
 
 Level_Layout Level3[100] =
 {
-    {50, 31, '_', '\0', 200},
-    {50, 0, '#', 'd', 0},
-    {55, 0, '#', 'd', 0},
-    {60, 0, '#', 'd', 0},
-    {65, 0, '#', 'd', 0},
-    {70, 0, '#', 'd', 0},
-    {75, 0, '#', 'd', 0},
-    {80, 0, '#', 'd', 0},
-    {85, 0, '#', 'd', 0},
-    {90, 0, '#', 'd', 0},
-    {95, 0, '#', 'd', 0},
-    {100, 0, '#', 'd', 0},
-    {105, 0, '#', 'd', 0},
-    {110, 0, '#', 'd', 0},
-    {115, 0, '#', 'd', 0},
+    {50, 31, '_', 'u', 200},
+    {50, 0, '_', 'd', 70},
+    // {50, 0, '#', 'd', 0},
+    // {55, 0, '#', 'd', 0},
+    // {60, 0, '#', 'd', 0},
+    // {65, 0, '#', 'd', 0},
+    // {70, 0, '#', 'd', 0},
+    // {75, 0, '#', 'd', 0},
+    // {80, 0, '#', 'd', 0},
+    // {85, 0, '#', 'd', 0},
+    // {90, 0, '#', 'd', 0},
+    // {95, 0, '#', 'd', 0},
+    // {100, 0, '#', 'd', 0},
+    // {105, 0, '#', 'd', 0},
+    // {110, 0, '#', 'd', 0},
+    // {115, 0, '#', 'd', 0},
     {130, -10, '#', 'd', 0},
     {145, -20, '#', 'd', 0},
     {160, -30, '#', 'd', 0},
@@ -822,7 +823,15 @@ void LEVEL()
         {
             if (object == '_')
             {
-                u8g2_DrawHLine(&display, x, y, length);
+                if (direction == 'u')
+                {
+                    u8g2_DrawHLine(&display, x, y, length);
+                }
+                
+                else if (direction == 'd')
+                {
+                    u8g2_DrawHLine(&display, x, y + 4, length);
+                }
             }
 
             else if (object == '^')
@@ -1516,13 +1525,27 @@ void PHYSICS()
                 if (
                     player_x < x + length &&
                     x < player_x + 5 &&
-                    player_y < y + 1 &&
+                    player_y <= y + 5 &&
                     y <= player_y + 5
                 )
                 {
                     if (player_x < x + length && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && velocity >= 0)
                     {
                         // colliding from top
+                        if (direction == 'u')
+                        {
+                            colliding = true;
+                            Y = y;
+                        }
+                        else
+                        {
+                            dead = true;
+                            colliding = true;
+                        }
+                    }
+
+                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0))
+                    {
                         colliding = true;
                         Y = y;
                     }
@@ -1530,8 +1553,22 @@ void PHYSICS()
                     else if (player_x < x + length && player_x + 5 > x && last_player_y >= y + 1 && player_y < y + 1)
                     {
                         // colliding from bottom
-                        dead = true;
+                        if (direction == 'd')
+                        {
+                            colliding = true;
+                            Y = y;
+                        }
+                        else
+                        {
+                            dead = true;
+                            colliding = true;
+                        }
+                    }
+
+                    else if (direction == 'd' && player_y == y + 5 && !(velocity > 0))
+                    {
                         colliding = true;
+                        Y = y;
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 1)
@@ -1626,6 +1663,12 @@ void PHYSICS()
                             dead = true;
                             colliding = true;
                         }
+                    }
+
+                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0))
+                    {
+                        colliding = true;
+                        Y = y;
                     }
 
                     else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5)

@@ -1073,7 +1073,29 @@ void TRAJECTORY()
 
             else if (object == '*')
             {
-                ;
+                if (direction == 'u' && x + 1 < t_x + 5 && t_x < x + 4 && y + 3 < t_y + 5 && t_y < y + 5)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'd' && x + 1 < t_x + 5 && t_x < x + 4 && y < t_y + 5 && t_y < y + 2)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'l' && x < t_x + 5 && t_x < x + 2 && y + 1 < t_y + 5 && t_y < y + 4)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'r' && x + 3 < t_x + 5 && t_x < x + 5 && y + 1 < t_y + 5 && t_y < y + 4)
+                {
+                    t_colliding = true;
+                    break;
+                }
             }
         }
 

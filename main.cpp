@@ -1720,6 +1720,7 @@ void PHYSICS()
                 {
                     reversed_gravity = true;
                     velocity = 0;
+                    colliding = false;
                 }
             }
         }

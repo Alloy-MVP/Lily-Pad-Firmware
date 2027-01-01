@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 109}
+    {30, 0, 126}
 };
 
 char Level_Names[4][20] =
@@ -853,6 +853,21 @@ Level_Layout Level3[500] =
     {440, 126, '#', 'u', 0},
     {445, 126, '#', 'u', 0},
     {450, 126, '#', 'u', 0},
+    {455, 126, '#', 'u', 0},
+    {460, 126, '#', 'u', 0},
+    {465, 126, '#', 'u', 0},
+    {470, 126, '#', 'u', 0},
+    {475, 126, '#', 'u', 0},
+    {480, 126, '#', 'u', 0},
+    {485, 126, '#', 'u', 0},
+    {490, 126, '#', 'u', 0},
+    {495, 126, '#', 'u', 0},
+    {500, 126, '#', 'u', 0},
+    {505, 126, '#', 'u', 0},
+    {510, 126, '#', 'u', 0},
+    {515, 126, '#', 'u', 0},
+    {520, 126, '#', 'u', 0},
+
     // {50, 100, '_', 'd', 70},
     {50, 100, '#', 'd', 0},
     {55, 100, '#', 'd', 0},
@@ -884,7 +899,10 @@ Level_Layout Level3[500] =
     {220, 121, '>', '\0', 2},
     {270, 121, '>', '\0', 3},
     {320, 121, '>', '\0', 4},
-    {370, 121, '<', '\0', 0}
+    {370, 121, '<', '\0', 0},
+    {400, 121, 'p', 'u', 0},
+    {450, 121, 'p', 'u', 1},
+    {500, 121, 'p', 'u', 2}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1124,8 +1142,6 @@ int frames = 0;
 // int max_height = 26;
 float last_player_y = 15;
 float last_player_x = 5;
-bool t_colliding = false;
-int frame_window = -1;
 float camera_speed = 0.2165;
 bool reversed_gravity = false;
 float game_speed = 1.0;
@@ -1135,109 +1151,7 @@ void PLAYER()
     u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
-    u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
     // u8g2_DrawStr_INT(&display, 60, 26, is_on_floor, false, false);
-}
-
-void TRAJECTORY()
-{
-    float t_y = player_y;
-    float t_x = player_x;
-    float last_t_y = t_y;
-    float last_t_x = t_x;
-    float t_velocity;
-    t_colliding = false;
-    
-    if (is_on_floor)
-    {
-        t_velocity = jump_velocity;
-    }
-    else
-    {
-        t_velocity = velocity;
-    }
-
-    for (int i = 0; i < 105; i++)
-    {
-        last_t_y = t_y;
-        last_t_x = t_x;
-
-        t_velocity += gravity;
-        t_y += t_velocity;
-        t_x += camera_speed * game_speed;
-
-        for (int z = 0; z < Level_Stats[level][2]; z++)
-        {
-            int x = ALL_LEVELS[level][z].x;
-            int y = ALL_LEVELS[level][z].y;
-            char object = ALL_LEVELS[level][z].object;
-            char direction = ALL_LEVELS[level][z].direction;
-
-            if (object == '^')
-            {
-                if (direction == 'u' && x + 1 < t_x + 5 && t_x < x + 4 && y + 2 < t_y + 5 && t_y < y + 5)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'd' && x + 1 < t_x + 5 && t_x < x + 4 && y < t_y + 5 && t_y < y + 3)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'l' && x + 2 < t_x + 5 && t_x < x + 5 && y + 1 < t_y + 5 && t_y < y + 4)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'r' && x < t_x + 5 && t_x < x + 3 && y + 1 < t_y + 5 && t_y < y + 4)
-                {
-                    t_colliding = true;
-                    break;
-                }
-            }
-
-            else if (object == '*')
-            {
-                if (direction == 'u' && x + 1 < t_x + 5 && t_x < x + 4 && y + 3 < t_y + 5 && t_y < y + 5)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'd' && x + 1 < t_x + 5 && t_x < x + 4 && y < t_y + 5 && t_y < y + 2)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'l' && x < t_x + 5 && t_x < x + 2 && y + 1 < t_y + 5 && t_y < y + 4)
-                {
-                    t_colliding = true;
-                    break;
-                }
-
-                else if (direction == 'r' && x + 3 < t_x + 5 && t_x < x + 5 && y + 1 < t_y + 5 && t_y < y + 4)
-                {
-                    t_colliding = true;
-                    break;
-                }
-            }
-        }
-
-        if (!t_colliding)
-        {
-            u8g2_DrawPixel(&display, t_x - camera_x, t_y - camera_y);
-        }
-
-        if (t_colliding)
-        {
-            break;
-        }
-    }
 }
 
 void MAIN_MENU()
@@ -1519,7 +1433,6 @@ void mode_change()
                 dead = false;
                 airtime_frames = 0;
                 frames = 0;
-                frame_window = -1;
                 reversed_gravity = false;
                 velocity = 0;
                 game_speed = 1.0;
@@ -1587,7 +1500,6 @@ void PHYSICS()
             dead = false;
             airtime_frames = 0;
             frames = 0;
-            frame_window = -1;
             reversed_gravity = false;
             velocity = 0;
             game_speed = 1.0;
@@ -1597,16 +1509,6 @@ void PHYSICS()
         {
             camera_x += camera_speed * game_speed;
             frames++;
-
-            if (t_colliding && frame_window == -1)
-            {
-                frame_window = 0;
-            }
-
-            else if (frame_window >= 0 && !t_colliding)
-            {
-                frame_window++;
-            }
         }
 
         player_x = camera_x + 50;
@@ -1875,11 +1777,6 @@ void PHYSICS()
             }
             // camera_y = player_y - 26;
             colliding = false;
-            if (airtime_frames > 0)
-            {
-                frame_window = -1;
-                airtime_frames = 0;
-            }
         }
 
         int display_y = player_y - camera_y;
@@ -1926,7 +1823,6 @@ void CORE_1()
             if (mode == gd && !GD_menu)
             {
                 PHYSICS();
-                TRAJECTORY();
             }
             accumulator -= delta_time;
         }
@@ -2004,7 +1900,6 @@ int main()
         
         u8g2_DrawStr_INT(&display, 110, 6, Display_FPS, false, false);
         u8g2_DrawStr_INT(&display, 90, 6, Display_TPS, false, false);
-        u8g2_DrawStr_INT(&display, 0, 13, t_colliding, false, false);
         u8g2_SendBuffer(&display);
 
         FPS++;

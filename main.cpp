@@ -114,7 +114,7 @@ int Level_Stats[4][3] =
 {
     {50, 0, 26},
     {10, 0, 8},
-    {20, 0, 1},
+    {20, 0, 3},
     {30, 0, 1}
 };
 
@@ -761,7 +761,9 @@ Level_Layout Level1[100] =
 
 Level_Layout Level2[100] =
 {
-    {0, 31, '_', '\0', 10}
+    {50, 31, '_', '\0', 200},
+    {80, 26, '^', 'l', 0},
+    {85, 26, '^', 'r', 0}
 };
 
 Level_Layout Level3[100] =
@@ -1048,6 +1050,18 @@ void TRAJECTORY()
                 }
 
                 else if (direction == 'd' && x + 1 < t_x + 5 && t_x < x + 4 && y < t_y + 5 && t_y < y + 3)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'l' && x + 2 < t_x + 5 && t_x < x + 5 && y + 1 < t_y + 5 && t_y < y + 4)
+                {
+                    t_colliding = true;
+                    break;
+                }
+
+                else if (direction == 'r' && x < t_x + 5 && t_x < x + 3 && y + 1 < t_y + 5 && t_y < y + 4)
                 {
                     t_colliding = true;
                     break;
@@ -1475,6 +1489,18 @@ void PHYSICS()
                 }
 
                 else if (direction == 'd' && x + 1 < player_x + 5 && player_x < x + 4 && y < player_y + 5 && player_y < y + 3)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'l' && x + 2 < player_x + 5 && player_x < x + 5 && y + 1 < player_y + 5 && player_y < y + 4)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'r' && x < player_x + 5 && player_x < x + 3 && y + 1 < player_y + 5 && player_y < y + 4)
                 {
                     dead = true;
                     colliding = true;

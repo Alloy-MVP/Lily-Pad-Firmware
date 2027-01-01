@@ -1006,7 +1006,6 @@ int frames = 0;
 float last_player_y = 15;
 float last_player_x = 5;
 bool t_colliding = false;
-bool t_side_colliding = false;
 int frame_window = -1;
 
 void PLAYER()
@@ -1015,7 +1014,7 @@ void PLAYER()
     u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
     u8g2_DrawStr_INT(&display, 40, 6, frame_window, false, false);
-    // u8g2_DrawStr_INT(&display, 60, 6, max_height, false, false);
+    u8g2_DrawStr_INT(&display, 60, 6, t_colliding, false, false);
 }
 
 void TRAJECTORY()
@@ -1026,7 +1025,6 @@ void TRAJECTORY()
     float last_t_x = t_x;
     float t_velocity;
     t_colliding = false;
-    t_side_colliding = false;
     
     if (is_on_floor)
     {
@@ -1124,27 +1122,24 @@ void TRAJECTORY()
                         break;
                     }
 
-                    else if (t_x < x + 5 && t_x + 5 > x && last_t_y >= y + 5 && t_y < y + 5)
+                    else if (t_x < x + 5 && t_x + 5 > x && last_t_y >= y + 5 && t_y <= y + 5)
                     {
                         // colliding from bottom
                         t_colliding = true;
-                        t_side_colliding = true;
                         break;
                     }
 
-                    else if (last_t_x + 5 < x && t_x + 5 > x && t_y + 5 > y && t_y < y + 5)
+                    else if (last_t_x + 5 <= x && t_x + 5 >= x && t_y + 5 > y && t_y < y + 5)
                     {
                         // colliding from left
                         t_colliding = true;
-                        t_side_colliding = true;
                         break;
                     }
 
-                    else if (last_t_x > x + 5 && t_x < x + 5 && t_y + 5 > y && t_y < y + 5)
+                    else if (last_t_x >= x + 5 && t_x <= x + 5 && t_y + 5 > y && t_y < y + 5)
                     {
                         // colliding from right
                         t_colliding = true;
-                        t_side_colliding = true;
                         break;
                     }
                 }
@@ -1500,13 +1495,8 @@ void PHYSICS()
         {
             camera_x += 0.2165;
             frames++;
-            
-            if (t_side_colliding)
-            {
-                frame_window = -1;
-            }
 
-            else if (t_colliding && frame_window == -1)
+            if (t_colliding && frame_window == -1)
             {
                 frame_window = 0;
             }

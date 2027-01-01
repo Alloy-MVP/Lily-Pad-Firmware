@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 1}
+    {30, 0, 3}
 };
 
 char Level_Names[4][20] =
@@ -771,7 +771,9 @@ Level_Layout Level2[100] =
 
 Level_Layout Level3[100] =
 {
-    {50, 31, '_', '\0', 10}
+    {50, 31, '_', '\0', 200},
+    {80, 26, '#', 'u', 0},
+    {80, 21, '#', 'u', 0}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1004,6 +1006,7 @@ int frames = 0;
 float last_player_y = 15;
 float last_player_x = 5;
 bool t_colliding = false;
+bool t_side_colliding = false;
 int frame_window = -1;
 
 void PLAYER()
@@ -1019,8 +1022,11 @@ void TRAJECTORY()
 {
     float t_y = player_y;
     float t_x = player_x;
+    float last_t_y = t_y;
+    float last_t_x = t_x;
     float t_velocity;
     t_colliding = false;
+    t_side_colliding = false;
     
     if (is_on_floor)
     {
@@ -1033,6 +1039,9 @@ void TRAJECTORY()
 
     for (int i = 0; i < 105; i++)
     {
+        last_t_y = t_y;
+        last_t_x = t_x;
+
         t_velocity += gravity;
         t_y += t_velocity;
         t_x += 0.2165;
@@ -1095,6 +1104,49 @@ void TRAJECTORY()
                 {
                     t_colliding = true;
                     break;
+                }
+            }
+
+            else if (object == '#')
+            {
+                if (
+                    t_x < x + 5 &&
+                    x < t_x + 5 &&
+                    t_y < y + 5 &&
+                    y <= t_y + 5
+                )
+                {
+                    if (t_x < x + 5 && t_x + 5 > x && last_t_y+5 <= y && t_y + 5 >= y && t_velocity >= 0)
+                    {
+                        // colliding from top
+                        t_y = y - 5;
+                        t_velocity = 0;
+                        break;
+                    }
+
+                    else if (t_x < x + 5 && t_x + 5 > x && last_t_y >= y + 5 && t_y < y + 5)
+                    {
+                        // colliding from bottom
+                        t_colliding = true;
+                        t_side_colliding = true;
+                        break;
+                    }
+
+                    else if (last_t_x + 5 < x && t_x + 5 > x && t_y + 5 > y && t_y < y + 5)
+                    {
+                        // colliding from left
+                        t_colliding = true;
+                        t_side_colliding = true;
+                        break;
+                    }
+
+                    else if (last_t_x > x + 5 && t_x < x + 5 && t_y + 5 > y && t_y < y + 5)
+                    {
+                        // colliding from right
+                        t_colliding = true;
+                        t_side_colliding = true;
+                        break;
+                    }
                 }
             }
         }
@@ -1448,8 +1500,13 @@ void PHYSICS()
         {
             camera_x += 0.2165;
             frames++;
+            
+            if (t_side_colliding)
+            {
+                frame_window = -1;
+            }
 
-            if (t_colliding && frame_window == -1)
+            else if (t_colliding && frame_window == -1)
             {
                 frame_window = 0;
             }
@@ -1610,7 +1667,7 @@ void PHYSICS()
             is_on_floor = true;
             velocity = 0;
             player_y = Y - 5;
-            camera_y = player_y - 26;
+            // camera_y = player_y - 26;
             colliding = false;
             if (airtime_frames > 0)
             {

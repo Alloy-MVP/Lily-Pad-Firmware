@@ -114,7 +114,7 @@ int Level_Stats[4][3] =
 {
     {50, 0, 26},
     {10, 0, 8},
-    {20, 0, 3},
+    {20, 0, 6},
     {30, 0, 1}
 };
 
@@ -763,12 +763,15 @@ Level_Layout Level2[100] =
 {
     {50, 31, '_', '\0', 200},
     {80, 26, '^', 'l', 0},
-    {85, 26, '^', 'r', 0}
+    {85, 26, '^', 'r', 0},
+    {120, 26, '*', 'u', 0},
+    {125, 26, '*', 'u', 0},
+    {130, 26, '*', 'u', 0}
 };
 
 Level_Layout Level3[100] =
 {
-    {0, 31, '_', '\0', 10}
+    {50, 31, '_', '\0', 10}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1066,6 +1069,11 @@ void TRAJECTORY()
                     t_colliding = true;
                     break;
                 }
+            }
+
+            else if (object == '*')
+            {
+                ;
             }
         }
 
@@ -1501,6 +1509,33 @@ void PHYSICS()
                 }
 
                 else if (direction == 'r' && x < player_x + 5 && player_x < x + 3 && y + 1 < player_y + 5 && player_y < y + 4)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+            }
+
+            else if (object == '*')
+            {
+                if (direction == 'u' && x + 1 < player_x + 5 && player_x < x + 4 && y + 3 < player_y + 5 && player_y < y + 5)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'd' && x + 1 < player_x + 5 && player_x < x + 4 && y < player_y + 5 && player_y < y + 2)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'l' && x < player_x + 5 && player_x < x + 2 && y + 1 < player_y + 5 && player_y < y + 4)
+                {
+                    dead = true;
+                    colliding = true;
+                }
+
+                else if (direction == 'r' && x + 3 < player_x + 5 && player_x < x + 5 && y + 1 < player_y + 5 && player_y < y + 4)
                 {
                     dead = true;
                     colliding = true;

@@ -1283,6 +1283,7 @@ float game_speed = 1.0;
 bool pad_orb_impulse = false;
 bool colliding_pad = false;
 bool colliding_orb = false;
+bool ufo_floor = false;
 char gamemode = 'c';
 // c = cube
 // u = ufo
@@ -1634,6 +1635,7 @@ void PHYSICS()
         last_player_y = player_y;
         last_player_x = camera_x + 50;
         colliding = false;
+        ufo_floor = true;
         int Y = 0;
 
         if (reversed_gravity)
@@ -1742,6 +1744,7 @@ void PHYSICS()
                         else if (direction == 'u' && gamemode == 'u' && !(velocity < 0))
                         {
                             colliding = true;
+                            ufo_floor = !reversed_gravity;
                             Y = y - 5;
                         }
 
@@ -1771,6 +1774,7 @@ void PHYSICS()
                             else if (gamemode == 'u')
                             {
                                 colliding = true;
+                                ufo_floor = !reversed_gravity;
                                 Y = y - 5;
                             }
                         }
@@ -1794,6 +1798,7 @@ void PHYSICS()
                         else if (direction == 'd' && gamemode == 'u' && !(velocity > 0))
                         {
                             colliding = true;
+                            ufo_floor = reversed_gravity;
                             Y = y + 5;
                         }
 
@@ -1823,6 +1828,7 @@ void PHYSICS()
                             else if (gamemode == 'u')
                             {
                                 colliding = true;
+                                ufo_floor = reversed_gravity;
                                 Y = y + 5;
                             }
                         }
@@ -1925,6 +1931,7 @@ void PHYSICS()
                         else if (direction == 'u' && gamemode == 'u' && !(velocity < 0))
                         {
                             colliding = true;
+                            ufo_floor = !reversed_gravity;
                             Y = y - 5;
                         }
 
@@ -1954,6 +1961,7 @@ void PHYSICS()
                             else if (gamemode == 'u')
                             {
                                 colliding = true;
+                                ufo_floor = !reversed_gravity;
                                 Y = y - 5;
                             }
                         }
@@ -1977,6 +1985,7 @@ void PHYSICS()
                         else if (direction == 'd' && gamemode == 'u' && !(velocity > 0))
                         {
                             colliding = true;
+                            ufo_floor = reversed_gravity;
                             Y = y + 5;
                         }
 
@@ -2006,6 +2015,7 @@ void PHYSICS()
                             else if (gamemode == 'u')
                             {
                                 colliding = true;
+                                ufo_floor = reversed_gravity;
                                 Y = y + 5;
                             }
                         }
@@ -2340,7 +2350,10 @@ void PHYSICS()
 
         if (colliding && !dead)
         {
-            is_on_floor = true;
+            if (ufo_floor || gamemode != 'u')
+            {
+                is_on_floor = true;
+            }
             velocity = 0;
             player_y = Y;
             // camera_y = player_y - 26;

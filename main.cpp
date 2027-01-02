@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 126}
+    {30, 0, 152}
 };
 
 char Level_Names[4][20] =
@@ -867,6 +867,7 @@ Level_Layout Level3[500] =
     {510, 126, '#', 'u', 0},
     {515, 126, '#', 'u', 0},
     {520, 126, '#', 'u', 0},
+    {525, 126, '_', 'u', 475},
 
     // {50, 100, '_', 'd', 70},
     {50, 100, '#', 'd', 0},
@@ -902,7 +903,33 @@ Level_Layout Level3[500] =
     {370, 121, '>', '\0', 1},
     {400, 121, 'p', 'u', 0},
     {450, 121, 'p', 'u', 1},
-    {500, 121, 'p', 'u', 2}
+    {500, 121, 'p', 'u', 2},
+    {550, 121, 'p', 'u', 3},
+    {555, 121, 'p', 'u', 3},
+    {560, 121, 'p', 'u', 3},
+    {565, 121, 'p', 'u', 3},
+    {570, 121, 'p', 'u', 3},
+    {575, 121, 'p', 'u', 3},
+    {580, 121, 'p', 'u', 3},
+    {585, 121, 'p', 'u', 3},
+    {590, 121, 'p', 'u', 3},
+    {595, 121, 'p', 'u', 3},
+    {600, 121, 'p', 'u', 3},
+    {550, 100, 'p', 'd', 3},
+    {555, 100, 'p', 'd', 3},
+    {560, 100, 'p', 'd', 3},
+    {565, 100, 'p', 'd', 3},
+    {570, 100, 'p', 'd', 3},
+    {575, 100, 'p', 'd', 3},
+    {580, 100, 'p', 'd', 3},
+    {585, 100, 'p', 'd', 3},
+    {590, 100, 'p', 'd', 3},
+    {595, 100, 'p', 'd', 3},
+    {600, 100, 'p', 'd', 3},
+    
+    {605, 100, 'p', 'd', 3},
+    {610, 100, 'p', 'd', 3},
+    {615, 100, 'p', 'd', 3},
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1515,6 +1542,7 @@ void PHYSICS()
 
         player_x = camera_x + 50;
         is_on_floor = false;
+        colliding_pad = false;
 
         for (int i = 0; i < Level_Stats[level][2]; i++)
         {
@@ -1523,7 +1551,6 @@ void PHYSICS()
             char object = ALL_LEVELS[level][i].object;
             char direction = ALL_LEVELS[level][i].direction;
             int length = ALL_LEVELS[level][i].length;
-            colliding_pad = false;
 
             if (object == '_')
             {
@@ -1789,17 +1816,45 @@ void PHYSICS()
 
                     else if (length == 1 && !pad_orb_impulse)
                     {
-                        ;
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.716;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.716;
+                        }
                     }
 
                     else if (length == 2 && !pad_orb_impulse)
                     {
-                        ;
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.894;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.894;
+                        }
                     }
 
                     else if (length == 3 && !pad_orb_impulse)
                     {
-                        ;
+                        reversed_gravity = true;
+                        pad_orb_impulse = true;
+                        velocity = 0;
+                        is_on_floor = false;
+                        colliding = false;
                     }
                 }
 
@@ -1807,32 +1862,72 @@ void PHYSICS()
                 {
                     colliding_pad = true;
 
-                    if (length == 0)
+                    if (length == 0 && !pad_orb_impulse)
                     {
-                        ;
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.465;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.465;
+                        }
                     }
 
-                    else if (length == 1)
+                    else if (length == 1 && !pad_orb_impulse)
                     {
-                        ;
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.716;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.716;
+                        }
                     }
 
-                    else if (length == 2)
+                    else if (length == 2 && !pad_orb_impulse)
                     {
-                        ;
+                        pad_orb_impulse = true;
+                        is_on_floor = false;
+                        colliding = false;
+                        
+                        if (!reversed_gravity)
+                        {
+                            velocity = -0.894;
+                        }
+
+                        else if (reversed_gravity)
+                        {
+                            velocity = 0.894;
+                        }
                     }
 
-                    else if (length == 3)
+                    else if (length == 3 && !pad_orb_impulse)
                     {
-                        ;
+                        reversed_gravity = false;
+                        pad_orb_impulse = true;
+                        velocity = 0;
+                        is_on_floor = false;
+                        colliding = false;
                     }
                 }
             }
+        }
 
-            if (!colliding_pad)
-            {
-                pad_orb_impulse = false;
-            }
+        if (!colliding_pad)
+        {
+            pad_orb_impulse = false;
         }
 
 

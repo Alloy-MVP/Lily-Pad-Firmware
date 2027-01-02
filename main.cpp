@@ -794,7 +794,7 @@ Level_Layout Level2[100] =
     {200, 70, '#', 'd', 0},
 
     {50, 131, '_', 'u', 1000},
-    {70, 121, 'O', 'l', 3},
+    {70, 121, 'O', 'l', 8},
     {300, 121, 'O', 'l', 2},
     {100, 126, '^', 'u', 0}
 
@@ -1223,6 +1223,7 @@ char gamemode = 'c';
 // S = spider
 // w = wave
 // r = robot
+// b = ball
 
 
 
@@ -1256,6 +1257,11 @@ void PLAYER()
     {
         u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
         u8g2_DrawEllipse(&display, 52, (player_y - camera_y) + 5, 4, 2, U8G2_DRAW_ALL);
+    }
+
+    else if (gamemode == 'b')
+    {
+        u8g2_DrawCircle(&display, 52, (player_y - camera_y) + 2, 2, U8G2_DRAW_ALL);
     }
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
@@ -1597,6 +1603,14 @@ void PHYSICS()
                 is_on_floor = false;
                 velocity += jump_velocity;
             }
+
+            else if (gamemode == 'b' && !previous_key_states[1][1])
+            {
+                is_on_floor = false;
+                reversed_gravity = !reversed_gravity;
+                velocity = 0;
+                colliding = false;
+            }
         }
 
         if (key_states[2][2])
@@ -1768,6 +1782,12 @@ void PHYSICS()
                             Y = y - 5;
                         }
 
+                        else if (direction == 'u' && gamemode == 'b')
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
+
                         else
                         {
                             dead = true;
@@ -1800,6 +1820,12 @@ void PHYSICS()
                         }
 
                         else if (direction == 'd' && gamemode == 'u' && !(velocity > 0))
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
+
+                        else if (direction == 'd' && gamemode == 'b')
                         {
                             colliding = true;
                             Y = y + 5;
@@ -1891,6 +1917,12 @@ void PHYSICS()
                     else if (length == 7)
                     {
                         // robot
+                    }
+
+                    else if (length == 8)
+                    {
+                        // ball
+                        gamemode = 'b';
                     }
                 }
             }

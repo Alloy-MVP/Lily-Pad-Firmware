@@ -1680,7 +1680,10 @@ void PHYSICS()
 
         if (!is_on_floor)
         {
-            velocity += gravity;
+            if (!(gamemode == 'r' && key_states[1][1] && ((velocity > -0.1 && !reversed_gravity)||(velocity < 0.1 && reversed_gravity))))
+            {
+                velocity += gravity;
+            }
             player_y += velocity;
             airtime_frames++;
         }
@@ -1718,7 +1721,7 @@ void PHYSICS()
             else if (gamemode == 'r' && is_on_floor && !previous_key_states[1][1])
             {
                 is_on_floor = false;
-                velocity = jump_velocity;
+                velocity = jump_velocity / 2.0;
             }
         }
 

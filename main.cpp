@@ -114,7 +114,7 @@ int Level_Stats[4][3] =
 {
     {50, 0, 26},
     {10, 0, 8},
-    {20, 0, 6},
+    {20, 0, 34},
     {30, 0, 160}
 };
 
@@ -761,12 +761,43 @@ Level_Layout Level1[100] =
 
 Level_Layout Level2[100] =
 {
-    {50, 131, '_', 'u', 200},
-    {80, 126, '^', 'l', 0},
-    {85, 126, '^', 'r', 0},
-    {120, 126, '*', 'u', 0},
-    {125, 126, '*', 'u', 0},
-    {130, 126, '*', 'u', 0}
+    {50, 70, '#', 'd', 0},
+    {55, 70, '#', 'd', 0},
+    {60, 70, '#', 'd', 0},
+    {65, 70, '#', 'd', 0},
+    {70, 70, '#', 'd', 0},
+    {75, 70, '#', 'd', 0},
+    {80, 70, '#', 'd', 0},
+    {85, 70, '#', 'd', 0},
+    {90, 70, '#', 'd', 0},
+    {95, 70, '#', 'd', 0},
+    {100, 70, '#', 'd', 0},
+    {105, 70, '#', 'd', 0},
+    {110, 70, '#', 'd', 0},
+    {115, 70, '#', 'd', 0},
+    {120, 70, '#', 'd', 0},
+    {125, 70, '#', 'd', 0},
+    {130, 70, '#', 'd', 0},
+    {135, 70, '#', 'd', 0},
+    {140, 70, '#', 'd', 0},
+    {145, 70, '#', 'd', 0},
+    {150, 70, '#', 'd', 0},
+    {155, 70, '#', 'd', 0},
+    {160, 70, '#', 'd', 0},
+    {165, 70, '#', 'd', 0},
+    {170, 70, '#', 'd', 0},
+    {175, 70, '#', 'd', 0},
+    {180, 70, '#', 'd', 0},
+    {185, 70, '#', 'd', 0},
+    {190, 70, '#', 'd', 0},
+    {195, 70, '#', 'd', 0},
+    {200, 70, '#', 'd', 0},
+
+    {50, 131, '_', 'u', 1000},
+    {70, 121, 'O', 'l', 3},
+    {300, 121, 'O', 'l', 2},
+    {100, 126, '^', 'u', 0}
+
 };
 
 Level_Layout Level3[500] =
@@ -1185,7 +1216,7 @@ float game_speed = 1.0;
 bool pad_orb_impulse = false;
 bool colliding_pad = false;
 bool colliding_orb = false;
-char mode = 'c';
+char gamemode = 'c';
 // c = cube
 // u = ufo
 // s = ship
@@ -1211,11 +1242,21 @@ void RESPAWN()
     colliding_orb = false;
     colliding_pad = false;
     pad_orb_impulse = false;
+    gamemode = 'c';
 }
 
 void PLAYER()
 {
-    u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
+    if (gamemode == 'c')
+    {
+        u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
+    }
+    
+    else if (gamemode == 'u')
+    {
+        u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
+        u8g2_DrawEllipse(&display, 52, (player_y - camera_y) + 5, 4, 2, U8G2_DRAW_ALL);
+    }
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
     // u8g2_DrawStr_INT(&display, 60, 26, is_on_floor, false, false);
@@ -1543,10 +1584,19 @@ void PHYSICS()
             airtime_frames++;
         }
 
-        if (key_states[1][1] && is_on_floor)
+        if (key_states[1][1])
         {
-            is_on_floor = false;
-            velocity += jump_velocity;
+            if (gamemode == 'c' && is_on_floor)
+            {
+                is_on_floor = false;
+                velocity += jump_velocity;
+            }
+
+            else if (gamemode == 'u' && !previous_key_states[1][1])
+            {
+                is_on_floor = false;
+                velocity += jump_velocity;
+            }
         }
 
         if (key_states[2][2])
@@ -1588,7 +1638,7 @@ void PHYSICS()
                         if (direction == 'u')
                         {
                             colliding = true;
-                            Y = y;
+                            Y = y - 5;
                         }
                         else
                         {
@@ -1597,10 +1647,10 @@ void PHYSICS()
                         }
                     }
 
-                    else if (direction == 'u' && player_y == y + 5 && !(velocity < 0) && !reversed_gravity)
+                    else if (direction == 'u' && player_y == y - 5 && !(velocity < 0))
                     {
                         colliding = true;
-                        Y = y;
+                        Y = y - 5;
                     }
 
                     else if (player_x < x + length && player_x + 5 > x && last_player_y >= y + 1 && player_y < y + 1)
@@ -1609,7 +1659,7 @@ void PHYSICS()
                         if (direction == 'd')
                         {
                             colliding = true;
-                            Y = y;
+                            Y = y + 5;
                         }
                         else
                         {
@@ -1621,7 +1671,7 @@ void PHYSICS()
                     else if (direction == 'd' && player_y == y + 5 && !(velocity > 0))
                     {
                         colliding = true;
-                        Y = y;
+                        Y = y + 5;
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 1)
@@ -1703,14 +1753,21 @@ void PHYSICS()
                     y <= player_y + 5
                 )
                 {
-                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && !reversed_gravity && !(velocity < 0))
+                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y)
                     {
                         // colliding from top
-                        if (direction == 'u')
+                        if (direction == 'u' && gamemode == 'c' && !reversed_gravity && !(velocity < 0))
                         {
                             colliding = true;
-                            Y = y;
+                            Y = y - 5;
                         }
+
+                        else if (direction == 'u' && gamemode == 'u' && !(velocity < 0))
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
+
                         else
                         {
                             dead = true;
@@ -1718,20 +1775,36 @@ void PHYSICS()
                         }
                     }
 
-                    else if (direction == 'u' && player_y == y - 5 && !(velocity < 0) && !reversed_gravity)
+                    else if (direction == 'u' && player_y == y - 5 && !(velocity < 0))
                     {
-                        colliding = true;
-                        Y = y;
+                        if (gamemode == 'c' && !reversed_gravity)
+                        {
+                          colliding = true;
+                            Y = y - 5;  
+                        }
+
+                        else if (gamemode == 'u')
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
                     }
 
-                    else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5 && !(velocity > 0) && reversed_gravity)
+                    else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5)
                     {
                         // colliding from bottom
-                        if (direction == 'd')
+                        if (direction == 'd' && gamemode == 'c' && reversed_gravity && !(velocity > 0))
                         {
                             colliding = true;
-                            Y = y;
+                            Y = y + 5;
                         }
+
+                        else if (direction == 'd' && gamemode == 'u' && !(velocity > 0))
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
+
                         else
                         {
                             dead = true;
@@ -1739,10 +1812,19 @@ void PHYSICS()
                         }
                     }
 
-                    else if (direction == 'd' && player_y == y + 5 && !(velocity > 0) && reversed_gravity)
+                    else if (direction == 'd' && player_y == y + 5 && !(velocity > 0))
                     {
-                        colliding = true;
-                        Y = y;
+                        if (gamemode == 'c' && reversed_gravity)
+                        {
+                          colliding = true;
+                            Y = y + 5;  
+                        }
+
+                        else if (gamemode == 'u')
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 5)
@@ -1777,6 +1859,38 @@ void PHYSICS()
                         reversed_gravity = false;
                         velocity = 0;
                         colliding = false;
+                    }
+
+                    else if (length == 2)
+                    {
+                        // cube
+                        gamemode = 'c';
+                    }
+
+                    else if (length == 3)
+                    {
+                        // ufo
+                        gamemode = 'u';
+                    }
+
+                    else if (length == 4)
+                    {
+                        // ship
+                    }
+
+                    else if (length == 5)
+                    {
+                        // spider
+                    }
+
+                    else if (length == 6)
+                    {
+                        // wave
+                    }
+
+                    else if (length == 7)
+                    {
+                        // robot
                     }
                 }
             }
@@ -2032,14 +2146,7 @@ void PHYSICS()
         {
             is_on_floor = true;
             velocity = 0;
-            if (reversed_gravity)
-            {
-                player_y = Y + 5;
-            }
-            else if (!reversed_gravity)
-            {
-                player_y = Y - 5;
-            }
+            player_y = Y;
             // camera_y = player_y - 26;
             colliding = false;
         }
@@ -2084,11 +2191,11 @@ void CORE_1()
         while (accumulator >= delta_time)
         {
             KEY_UPDATES();
-            KEYS_PRESSED();
             if (mode == gd && !GD_menu)
             {
                 PHYSICS();
             }
+            KEYS_PRESSED();
             accumulator -= delta_time;
         }
     }

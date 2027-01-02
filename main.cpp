@@ -1649,11 +1649,24 @@ void PHYSICS()
                     if (player_x < x + length && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && velocity >= 0 && !reversed_gravity)
                     {
                         // colliding from top
-                        if (direction == 'u')
+                        if (direction == 'u' && gamemode == 'c' && !reversed_gravity && !(velocity < 0))
                         {
                             colliding = true;
                             Y = y - 5;
                         }
+
+                        else if (direction == 'u' && gamemode == 'u' && !(velocity < 0))
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
+
+                        else if (direction == 'u' && gamemode == 'b')
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
+
                         else
                         {
                             dead = true;
@@ -1663,18 +1676,40 @@ void PHYSICS()
 
                     else if (direction == 'u' && player_y == y - 5 && !(velocity < 0))
                     {
-                        colliding = true;
-                        Y = y - 5;
+                        if (gamemode == 'c' && !reversed_gravity)
+                        {
+                          colliding = true;
+                            Y = y - 5;  
+                        }
+
+                        else if (gamemode == 'u')
+                        {
+                            colliding = true;
+                            Y = y - 5;
+                        }
                     }
 
                     else if (player_x < x + length && player_x + 5 > x && last_player_y >= y + 1 && player_y < y + 1)
                     {
                         // colliding from bottom
-                        if (direction == 'd')
+                        if (direction == 'd' && gamemode == 'c' && reversed_gravity && !(velocity > 0))
                         {
                             colliding = true;
                             Y = y + 5;
                         }
+
+                        else if (direction == 'd' && gamemode == 'u' && !(velocity > 0))
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
+
+                        else if (direction == 'd' && gamemode == 'b')
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
+
                         else
                         {
                             dead = true;
@@ -1684,8 +1719,17 @@ void PHYSICS()
 
                     else if (direction == 'd' && player_y == y + 5 && !(velocity > 0))
                     {
-                        colliding = true;
-                        Y = y + 5;
+                        if (gamemode == 'c' && reversed_gravity)
+                        {
+                          colliding = true;
+                            Y = y + 5;  
+                        }
+
+                        else if (gamemode == 'u')
+                        {
+                            colliding = true;
+                            Y = y + 5;
+                        }
                     }
 
                     else if (last_player_x + 5 < x && player_x + 5 > x && player_y + 5 > y && player_y < y + 1)

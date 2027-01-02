@@ -115,7 +115,7 @@ int Level_Stats[4][3] =
     {50, 0, 26},
     {10, 0, 8},
     {20, 0, 6},
-    {30, 0, 156}
+    {30, 0, 160}
 };
 
 char Level_Names[4][20] =
@@ -867,7 +867,7 @@ Level_Layout Level3[500] =
     {510, 126, '#', 'u', 0},
     {515, 126, '#', 'u', 0},
     {520, 126, '#', 'u', 0},
-    {525, 126, '_', 'u', 475},
+    {525, 126, '_', 'u', 1475},
 
     // {50, 100, '_', 'd', 70},
     {50, 100, '#', 'd', 0},
@@ -935,6 +935,11 @@ Level_Layout Level3[500] =
     {700, 110, 'o', 'u', 1},
     {750, 110, 'o', 'u', 2},
     {825, 110, 'o', 'u', 3},
+
+    {860, 30, 'p', 'd', 3},
+    {855, 30, 'p', 'd', 3},
+    {850, 30, 'p', 'd', 3},
+    {845, 30, 'p', 'd', 3}
 };
 
 Level_Layout* ALL_LEVELS[] =
@@ -1180,6 +1185,33 @@ float game_speed = 1.0;
 bool pad_orb_impulse = false;
 bool colliding_pad = false;
 bool colliding_orb = false;
+char mode = 'c';
+// c = cube
+// u = ufo
+// s = ship
+// S = spider
+// w = wave
+// r = robot
+
+
+
+void RESPAWN()
+{
+    player_y = 121;
+    camera_x = 0;
+    camera_y = player_y - 19;
+    is_on_floor = false;
+    dead = false;
+    airtime_frames = 0;
+    frames = 0;
+    reversed_gravity = false;
+    velocity = 0;
+    game_speed = 1.0;
+    colliding = false;
+    colliding_orb = false;
+    colliding_pad = false;
+    pad_orb_impulse = false;
+}
 
 void PLAYER()
 {
@@ -1460,17 +1492,8 @@ void mode_change()
 
             else if (KEYS_PRESSED_ARRAY[i] == 7 && GD_menu)
             {
+                RESPAWN();
                 GD_menu = false;
-                player_y = 121;
-                camera_x = 0;
-                camera_y = player_y - 19;
-                is_on_floor = false;
-                dead = false;
-                airtime_frames = 0;
-                frames = 0;
-                reversed_gravity = false;
-                velocity = 0;
-                game_speed = 1.0;
             }
         }
     }
@@ -1528,16 +1551,7 @@ void PHYSICS()
 
         if (key_states[2][2])
         {
-            player_y = 121;
-            camera_x = 0;
-            camera_y = player_y - 19;
-            is_on_floor = false;
-            dead = false;
-            airtime_frames = 0;
-            frames = 0;
-            reversed_gravity = false;
-            velocity = 0;
-            game_speed = 1.0;
+            RESPAWN();
         }
 
         if (!dead)

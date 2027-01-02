@@ -114,8 +114,8 @@ int Level_Stats[4][3] =
 {
     {50, 0, 26},
     {10, 0, 8},
-    {20, 0, 34},
-    {30, 0, 160}
+    {20, 0, 95},
+    {30, 0, 161}
 };
 
 char Level_Names[4][20] =
@@ -759,7 +759,7 @@ Level_Layout Level1[100] =
     {140, 126, '^', 'u', 0},
 };
 
-Level_Layout Level2[100] =
+Level_Layout Level2[500] =
 {
     {50, 70, '#', 'd', 0},
     {55, 70, '#', 'd', 0},
@@ -792,6 +792,72 @@ Level_Layout Level2[100] =
     {190, 70, '#', 'd', 0},
     {195, 70, '#', 'd', 0},
     {200, 70, '#', 'd', 0},
+    {205, 70, '#', 'd', 0},
+    {210, 70, '#', 'd', 0},
+    {215, 70, '#', 'd', 0},
+    {220, 70, '#', 'd', 0},
+    {225, 70, '#', 'd', 0},
+    {230, 70, '#', 'd', 0},
+    {235, 70, '#', 'd', 0},
+    {240, 70, '#', 'd', 0},
+    {245, 70, '#', 'd', 0},
+    {250, 70, '#', 'd', 0},
+    {255, 70, '#', 'd', 0},
+    {260, 70, '#', 'd', 0},
+    {265, 70, '#', 'd', 0},
+    {270, 70, '#', 'd', 0},
+    {275, 70, '#', 'd', 0},
+    {280, 70, '#', 'd', 0},
+    {285, 70, '#', 'd', 0},
+    {290, 70, '#', 'd', 0},
+    {295, 70, '#', 'd', 0},
+    {300, 70, '#', 'd', 0},
+
+    {100, 98, '#', 'd', 0},
+    {105, 98, '#', 'd', 0},
+    {110, 98, '#', 'd', 0},
+    {115, 98, '#', 'd', 0},
+    {120, 98, '#', 'd', 0},
+    {125, 98, '#', 'd', 0},
+    {130, 98, '#', 'd', 0},
+    {135, 98, '#', 'd', 0},
+    {140, 98, '#', 'd', 0},
+    {145, 98, '#', 'd', 0},
+    {150, 98, '#', 'd', 0},
+    {155, 98, '#', 'd', 0},
+    {160, 98, '#', 'd', 0},
+    {165, 98, '#', 'd', 0},
+    {170, 98, '#', 'd', 0},
+    {175, 98, '#', 'd', 0},
+    {180, 98, '#', 'd', 0},
+    {185, 98, '#', 'd', 0},
+    {190, 98, '#', 'd', 0},
+    {195, 98, '#', 'd', 0},
+    {200, 98, '#', 'd', 0},
+    {205, 98, '#', 'd', 0},
+    {210, 98, '#', 'd', 0},
+    {215, 98, '#', 'd', 0},
+    {220, 98, '#', 'd', 0},
+    {225, 98, '#', 'd', 0},
+    {230, 98, '#', 'd', 0},
+    {235, 98, '#', 'd', 0},
+    {240, 98, '#', 'd', 0},
+    {245, 98, '#', 'd', 0},
+    {250, 98, '#', 'd', 0},
+
+    {100, 93, '^', 'u', 0},
+    {130, 93, '^', 'u', 0},
+    {160, 93, '^', 'u', 0},
+    {190, 93, '^', 'u', 0},
+    {220, 93, '^', 'u', 0},
+    {250, 93, '^', 'u', 0},
+
+    {115, 75, '^', 'd', 0},
+    {145, 75, '^', 'd', 0},
+    {175, 75, '^', 'd', 0},
+    {205, 75, '^', 'd', 0},
+    {235, 75, '^', 'd', 0},
+
 
     {50, 131, '_', 'u', 1000},
     {70, 121, 'O', 'l', 8},
@@ -927,6 +993,7 @@ Level_Layout Level3[500] =
     // {95, 105, '*', 'd', 0},
     // {100, 105, '*', 'd', 0},
     {80, 116, 'O', 'l', 0},
+    {75, 121, 'O', 'l', 3},
     {170, 75, 'O', 'l', 1},
     {220, 121, '>', '\0', 2},
     {270, 121, '>', '\0', 3},
@@ -1261,7 +1328,15 @@ void PLAYER()
 
     else if (gamemode == 'b')
     {
-        u8g2_DrawCircle(&display, 52, (player_y - camera_y) + 2, 2, U8G2_DRAW_ALL);
+        if (!reversed_gravity)
+        {
+            u8g2_DrawCircle(&display, 52, (player_y - camera_y) + 2, 2, U8G2_DRAW_ALL);
+        }
+
+        else if (reversed_gravity)
+        {
+            u8g2_DrawCircle(&display, 52, (player_y - camera_y) - 2, 2, U8G2_DRAW_ALL);
+        }
     }
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
@@ -1604,7 +1679,7 @@ void PHYSICS()
                 velocity += jump_velocity;
             }
 
-            else if (gamemode == 'b' && !previous_key_states[1][1])
+            else if (gamemode == 'b' && is_on_floor)
             {
                 is_on_floor = false;
                 reversed_gravity = !reversed_gravity;
@@ -1837,7 +1912,7 @@ void PHYSICS()
                     y <= player_y + 5
                 )
                 {
-                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y)
+                    if (player_x < x + 5 && player_x + 5 > x && last_player_y+5 <= y && player_y + 5 >= y && !(velocity < 0))
                     {
                         // colliding from top
                         if (direction == 'u' && gamemode == 'c' && !reversed_gravity && !(velocity < 0))
@@ -1867,7 +1942,7 @@ void PHYSICS()
 
                     else if (player_y == y - 5 && !(velocity < 0))
                     {
-                        if (direction == 'd')
+                        if (direction == 'u')
                         {
                             if (gamemode == 'c' && !reversed_gravity)
                             {
@@ -1889,7 +1964,7 @@ void PHYSICS()
                         }
                     }
 
-                    else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5)
+                    else if (player_x < x + 5 && player_x + 5 > x && last_player_y >= y + 5 && player_y < y + 5 && !(velocity > 0))
                     {
                         // colliding from bottom
                         if (direction == 'd' && gamemode == 'c' && reversed_gravity && !(velocity > 0))
@@ -1919,7 +1994,7 @@ void PHYSICS()
 
                     else if (player_y == y + 5 && !(velocity > 0))
                     {
-                        if (direction == 'u')
+                        if (direction == 'd')
                         {
                             if (gamemode == 'c' && reversed_gravity)
                             {

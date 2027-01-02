@@ -1322,21 +1322,22 @@ void PLAYER()
     
     else if (gamemode == 'u')
     {
-        u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
-        u8g2_DrawEllipse(&display, 52, (player_y - camera_y) + 5, 4, 2, U8G2_DRAW_ALL);
-    }
-
-    else if (gamemode == 'b')
-    {
         if (!reversed_gravity)
         {
-            u8g2_DrawCircle(&display, 52, (player_y - camera_y) + 2, 2, U8G2_DRAW_ALL);
+            u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
+            u8g2_DrawEllipse(&display, 52, (player_y - camera_y) + 5, 4, 2, U8G2_DRAW_ALL);
         }
 
         else if (reversed_gravity)
         {
-            u8g2_DrawCircle(&display, 52, (player_y - camera_y) - 2, 2, U8G2_DRAW_ALL);
+            u8g2_DrawFrame(&display, 50, player_y - camera_y, 5, 5);
+            u8g2_DrawEllipse(&display, 52, (player_y - camera_y), 4, 2, U8G2_DRAW_ALL);   
         }
+    }
+
+    else if (gamemode == 'b')
+    {
+        u8g2_DrawCircle(&display, 52, (player_y - camera_y) + 2, 2, U8G2_DRAW_ALL);
     }
     // u8g2_DrawStr_INT(&display, 0, 6, frames, false, false);
     // u8g2_DrawStr_INT(&display, 20, 6, airtime_frames, false, false);
@@ -1676,7 +1677,7 @@ void PHYSICS()
             else if (gamemode == 'u' && !previous_key_states[1][1])
             {
                 is_on_floor = false;
-                velocity += jump_velocity;
+                velocity = jump_velocity;
             }
 
             else if (gamemode == 'b' && is_on_floor)
